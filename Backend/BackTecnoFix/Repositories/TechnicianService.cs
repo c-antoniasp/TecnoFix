@@ -99,7 +99,7 @@ namespace TecnoFix.Services
                 return;
 
             order.status = OrderStatus.IN_DIAGNOSIS;
-
+            // Trazabilidad: se registra quién abrió la orden.
             _repairOrderRepository.addOrderLog(new OrderLog
             {
                 orderId = order.id,

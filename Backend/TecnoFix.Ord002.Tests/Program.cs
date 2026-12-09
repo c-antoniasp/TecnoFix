@@ -301,6 +301,34 @@ internal sealed class FakeRepairOrderRepository : IRepairOrderRepository
         return Task.FromResult(result);
     }
 
+    // ORD-004: no se usan en las pruebas de ORD-002.
+    public Task<List<RepairOrder>> findAll()
+    {
+        return Task.FromResult(Orders.OrderByDescending(o => o.receivedAt).ToList());
+    }
+
+    public Task<List<OrderLog>> findLogsByOrderId(int orderId)
+    {
+        var result = Logs
+            .Where(log => log.orderId == orderId)
+            .OrderByDescending(log => log.createdAt)
+            .ToList();
+
+        return Task.FromResult(result);
+    }
+
+    public Task<Dictionary<int, ClientContact>> findClientContacts(
+        IReadOnlyCollection<int> clientIds)
+    {
+        return Task.FromResult(new Dictionary<int, ClientContact>());
+    }
+
+    public Task<Dictionary<int, string>> findUserNames(
+        IReadOnlyCollection<int> userIds)
+    {
+        return Task.FromResult(new Dictionary<int, string>());
+    }
+
     public void addDiagnosis(Diagnosis diagnosis)
     {
         Diagnoses.Add(diagnosis);

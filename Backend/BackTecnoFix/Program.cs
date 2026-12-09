@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Npgsql.NameTranslation;
+using TecnoFix.Configuration;
 using TecnoFix.Data;
 using TecnoFix.Models;
 using TecnoFix.Repositories;
@@ -42,6 +43,13 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IEngineerRepository, EngineerRepository>();
 builder.Services.AddScoped<ITechnicianService, TechnicianService>();
 builder.Services.AddScoped<IRepairOrderRepository, RepairOrderRepository>();
+
+// ORD-004: actualizar estado y notificar al cliente cuando el equipo
+// queda listo para retiro.
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Email"));
+builder.Services.AddScoped<IOrderStatusService, OrderStatusService>();
+builder.Services.AddScoped<IOrderNotificationService, OrderNotificationService>();
+builder.Services.AddSingleton<IOrderLogPdfGenerator, OrderLogPdfGenerator>();
 
 var app = builder.Build();
 

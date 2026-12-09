@@ -11,3 +11,6 @@ obj/
 # Archivos de usuario
 *.user
 *.suo
+
+# Notificaciones de ORD-004 cuando el SMTP no está configurado
+Backend/BackTecnoFix/outbox/
