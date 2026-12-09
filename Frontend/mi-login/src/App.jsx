@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import TecnoFixLogin from "./components/TecnoFixLogin";
 import TecnoFixRegisterTechnician from "./components/TecnoFixRegisterTechnician";
 import TecnoFixDiagnosis from "./components/TecnoFixDiagnosis";
+import TecnoFixOrderStatus from "./components/TecnoFixOrderStatus";
 
 const API_URL = "http://localhost:5032";
 const TOKEN_KEY = "token";
@@ -72,11 +73,32 @@ function App() {
   const [diagnosisSuccess, setDiagnosisSuccess] = useState(null);
   const [diagnosisTotal, setDiagnosisTotal] = useState(null);
 
+  const [statusOrders, setStatusOrders] = useState([]);
+  const [statusOrdersLoading, setStatusOrdersLoading] = useState(false);
+  const [statusOrdersError, setStatusOrdersError] = useState(null);
+  const [selectedStatusOrder, setSelectedStatusOrder] = useState(null);
+  const [orderLogs, setOrderLogs] = useState([]);
+  const [orderLogsLoading, setOrderLogsLoading] = useState(false);
+  const [orderLogsError, setOrderLogsError] = useState(null);
+  const [statusSubmitting, setStatusSubmitting] = useState(false);
+  const [statusSuccess, setStatusSuccess] = useState(null);
+  const [statusNotification, setStatusNotification] = useState(null);
+
   const clearDiagnosisState = useCallback(() => {
     setSelectedOrder(null);
     setDiagnosisError(null);
     setDiagnosisSuccess(null);
     setDiagnosisTotal(null);
+  }, []);
+
+  const clearStatusState = useCallback(() => {
+    setStatusOrders([]);
+    setStatusOrdersError(null);
+    setSelectedStatusOrder(null);
+    setOrderLogs([]);
+    setOrderLogsError(null);
+    setStatusSuccess(null);
+    setStatusNotification(null);
   }, []);
 
   const handleSessionExpired = useCallback(
@@ -89,8 +111,9 @@ function App() {
       setErrorRegTech(null);
       setSuccessRegTech(null);
       clearDiagnosisState();
+      clearStatusState();
     },
-    [clearDiagnosisState]
+    [clearDiagnosisState, clearStatusState]
   );
 
   const loadOrders = useCallback(async () => {
@@ -141,6 +164,103 @@ function App() {
     }
   }, [handleSessionExpired]);
 
+  const loadStatusOrders = useCallback(async () => {
+    const token = localStorage.getItem(TOKEN_KEY);
+
+    if (!token) {
+      handleSessionExpired();
+      return;
+    }
+
+    setStatusOrdersLoading(true);
+    setStatusOrdersError(null);
+
+    try {
+      const res = await fetch(`${API_URL}/api/technician/orders`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const data = await res.json().catch(() => null);
+
+      if (res.status === 401) {
+        handleSessionExpired(data?.message ?? "Debe iniciar sesión nuevamente.");
+        return;
+      }
+
+      if (res.status === 403) {
+        setStatusOrdersError("No tiene permisos para actualizar el estado de las órdenes.");
+        return;
+      }
+
+      if (!res.ok) {
+        setStatusOrdersError(data?.message ?? "Ocurrió un error interno en el servidor.");
+        return;
+      }
+
+      const nextOrders = Array.isArray(data) ? data : [];
+      setStatusOrders(nextOrders);
+      setSelectedStatusOrder((current) =>
+        current
+          ? nextOrders.find((order) => order.orderId === current.orderId) ?? null
+          : null
+      );
+    } catch {
+      setStatusOrdersError("No se pudo conectar con el servidor");
+    } finally {
+      setStatusOrdersLoading(false);
+    }
+  }, [handleSessionExpired]);
+
+  const loadOrderLogs = useCallback(
+    async (orderId) => {
+      const token = localStorage.getItem(TOKEN_KEY);
+
+      if (!token) {
+        handleSessionExpired();
+        return;
+      }
+
+      setOrderLogsLoading(true);
+      setOrderLogsError(null);
+      setOrderLogs([]);
+
+      try {
+        const res = await fetch(
+          `${API_URL}/api/technician/orders/${orderId}/logs`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        const data = await res.json().catch(() => null);
+
+        if (res.status === 401) {
+          handleSessionExpired(data?.message ?? "Debe iniciar sesión nuevamente.");
+          return;
+        }
+
+        if (res.status === 403) {
+          setOrderLogsError("No tiene permisos para consultar la bitácora.");
+          return;
+        }
+
+        if (!res.ok) {
+          setOrderLogsError(data?.message ?? "Ocurrió un error interno en el servidor.");
+          return;
+        }
+
+        setOrderLogs(Array.isArray(data) ? data : []);
+      } catch {
+        setOrderLogsError("No se pudo conectar con el servidor");
+      } finally {
+        setOrderLogsLoading(false);
+      }
+    },
+    [handleSessionExpired]
+  );
+
   useEffect(() => {
     if (currentScreen === "technicianDiagnosis") {
       // La carga inicial sincroniza el panel con la API; el estado de carga
@@ -149,6 +269,13 @@ function App() {
       loadOrders();
     }
   }, [currentScreen, loadOrders]);
+
+  useEffect(() => {
+    if (currentScreen === "technicianOrders") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      loadStatusOrders();
+    }
+  }, [currentScreen, loadStatusOrders]);
 
   const handleLogin = () => {
   setLoginError(null);
@@ -174,6 +301,7 @@ function App() {
     setErrorRegTech(null);
     setSuccessRegTech(null);
     clearDiagnosisState();
+    clearStatusState();
     setCurrentScreen(getScreenForToken(trimmedToken));
   };
 
@@ -185,6 +313,7 @@ function App() {
     setErrorRegTech(null);
     setSuccessRegTech(null);
     clearDiagnosisState();
+    clearStatusState();
     setCurrentScreen("login");
   };
 
@@ -305,6 +434,95 @@ function App() {
     setDiagnosisError(null);
   };
 
+  const handleSelectStatusOrder = (order) => {
+    if (statusSubmitting) return;
+
+    setStatusOrdersError(null);
+    setStatusSuccess(null);
+    setStatusNotification(null);
+    setSelectedStatusOrder(order);
+    loadOrderLogs(order.orderId);
+  };
+
+  const handleUpdateOrderStatus = async (orderId, status, comment) => {
+    const token = localStorage.getItem(TOKEN_KEY);
+
+    if (!token) {
+      handleSessionExpired();
+      return;
+    }
+
+    setStatusSubmitting(true);
+    setStatusOrdersError(null);
+    setOrderLogsError(null);
+    setStatusSuccess(null);
+    setStatusNotification(null);
+
+    try {
+      const res = await fetch(`${API_URL}/api/technician/orders/${orderId}/status`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status, comment }),
+      });
+      const data = await res.json().catch(() => null);
+
+      if (res.status === 401) {
+        handleSessionExpired(data?.message ?? "Debe iniciar sesión nuevamente.");
+        return;
+      }
+
+      if (res.status === 403) {
+        setStatusOrdersError("No tiene permisos para actualizar el estado de las órdenes.");
+        return;
+      }
+
+      if (!res.ok) {
+        setStatusOrdersError(
+          data?.message ?? "Ocurrió un error interno en el servidor."
+        );
+        return;
+      }
+
+      setStatusSuccess(
+        data?.message ?? "Estado de la orden actualizado exitosamente."
+      );
+      setStatusNotification(
+        data?.notificationChannel || data?.pdfFileName
+          ? {
+              clientNotified: Boolean(data?.clientNotified),
+              channel: data?.notificationChannel ?? null,
+              detail: data?.notificationDetail ?? null,
+              pdfFileName: data?.pdfFileName ?? null,
+            }
+          : null
+      );
+
+      // El backend entrega los nuevos estados permitidos en el listado,
+      // por eso se recargan las órdenes y la bitácora de la orden.
+      await loadStatusOrders();
+      await loadOrderLogs(orderId);
+    } catch {
+      setStatusOrdersError("No se pudo conectar con el servidor");
+    } finally {
+      setStatusSubmitting(false);
+    }
+  };
+
+  const handleNavigateToStatus = () => {
+    setStatusSuccess(null);
+    setStatusNotification(null);
+    setStatusOrdersError(null);
+    setCurrentScreen("technicianOrders");
+  };
+
+  const handleNavigateToDiagnosis = () => {
+    clearStatusState();
+    setCurrentScreen("technicianDiagnosis");
+  };
+
   const handleRegisterTechnician = async (name, email, specialty) => {
     const token = localStorage.getItem(TOKEN_KEY);
 
@@ -378,6 +596,27 @@ function App() {
     );
   }
 
+  if (currentScreen === "technicianOrders") {
+    return (
+      <TecnoFixOrderStatus
+        orders={statusOrders}
+        selectedOrder={selectedStatusOrder}
+        logs={orderLogs}
+        loadingOrders={statusOrdersLoading}
+        loadingLogs={orderLogsLoading}
+        submitting={statusSubmitting}
+        error={statusOrdersError ?? orderLogsError}
+        successMessage={statusSuccess}
+        notification={statusNotification}
+        onRefresh={loadStatusOrders}
+        onSelectOrder={handleSelectStatusOrder}
+        onSubmit={handleUpdateOrderStatus}
+        onLogout={handleLogout}
+        onNavigateToDiagnosis={handleNavigateToDiagnosis}
+      />
+    );
+  }
+
   return (
     <TecnoFixDiagnosis
       orders={orders}
@@ -393,6 +632,7 @@ function App() {
       onSubmit={handleRegisterDiagnosis}
       onCancelSelection={handleCancelSelection}
       onLogout={handleLogout}
+      onNavigateToStatus={handleNavigateToStatus}
     />
   );
 }

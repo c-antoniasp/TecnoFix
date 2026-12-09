@@ -51,6 +51,7 @@ interface TecnoFixDiagnosisProps {
   onSubmit: (orderId: number, values: DiagnosisFormValues) => void;
   onCancelSelection: () => void;
   onLogout: () => void;
+  onNavigateToStatus: () => void;
 }
 
 const STATUS_META: Record<
@@ -137,6 +138,7 @@ const TecnoFixDiagnosis: FC<TecnoFixDiagnosisProps> = ({
   onSubmit,
   onCancelSelection,
   onLogout,
+  onNavigateToStatus,
 }) => {
   const [technicalDiagnosis, setTechnicalDiagnosis] = useState<string>("");
   const [laborCost, setLaborCost] = useState<string>("");
@@ -332,6 +334,16 @@ const TecnoFixDiagnosis: FC<TecnoFixDiagnosisProps> = ({
             >
               <span className="tf-navIcon" aria-hidden="true">🩺</span>
               Diagnóstico
+            </button>
+            <button
+              className="tf-navButton"
+              type="button"
+              onClick={onNavigateToStatus}
+              disabled={openingOrderId !== null || submitting}
+              title="Actualizar el estado de las órdenes de reparación"
+            >
+              <span className="tf-navIcon" aria-hidden="true">📋</span>
+              Actualizar estado
             </button>
             <button
               className="tf-navButton"
