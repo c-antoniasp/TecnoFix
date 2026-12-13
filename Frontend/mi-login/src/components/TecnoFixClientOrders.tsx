@@ -3,7 +3,7 @@ import { ApiError } from "../Api/client";
 import { decideBudget, getClientOrders } from "../Api/repairOrders";
 import type { ClientRepairOrder } from "../Api/repairOrders";
 import { formatOrderCost, formatOrderDate } from "../utils/orderFormat";
-import ConfirmationDialog from "./ConfirmationDialog";
+import ConfirmDialog from "./ConfirmDialog";
 import { DashboardLayout, RepairOrderStatusBadge } from "./TecnoFixDashboard";
 
 interface TecnoFixClientOrdersProps {
@@ -194,11 +194,12 @@ export default function TecnoFixClientOrders({ userName, onNavigate, onLogout, o
           ) : <p className="tf-empty">Seleccione una orden para ver su detalle.</p>}
         </section>
       </div>
-      <ConfirmationDialog
+      <ConfirmDialog
         open={decision !== null}
         message={decision === true
           ? "¿Está seguro de que desea aprobar este presupuesto?"
           : "¿Está seguro de que desea rechazar este presupuesto?"}
+        confirmLabel={decision === true ? "Sí, aprobar" : "Sí, rechazar"}
         onCancel={() => setDecision(null)}
         onConfirm={confirmDecision}
       />

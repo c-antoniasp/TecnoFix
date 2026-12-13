@@ -5,7 +5,7 @@ import { changePassword } from "../Api/auth";
 import type { ChangePasswordRequest } from "../Api/auth";
 import { ApiError } from "../Api/client";
 import { requiredFieldMessage } from "../utils/validation";
-import ConfirmationDialog from "./ConfirmationDialog";
+import ConfirmDialog from "./ConfirmDialog";
 
 interface TecnoFixChangePasswordProps {
   onCancel: () => void;
@@ -132,9 +132,10 @@ export default function TecnoFixChangePassword({ onCancel, onPasswordChanged, on
           <button className="tf-button" type="button" onClick={onCancel}>Cancelar</button>
         </div>
       </fieldset>
-      <ConfirmationDialog
+      <ConfirmDialog
         open={isConfirmationOpen}
         message="¿Está seguro de que desea cambiar su contraseña?"
+        confirmLabel="Sí, cambiar contraseña"
         onCancel={() => setIsConfirmationOpen(false)}
         onConfirm={handleConfirm}
       />
