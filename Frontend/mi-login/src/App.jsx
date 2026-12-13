@@ -7,6 +7,7 @@ import TecnoFixRegisterTechnician from "./components/TecnoFixRegisterTechnician"
 import TecnoFixEquipmentTypes from "./components/TecnoFixEquipmentTypes";
 import TecnoFixRegisterOrder from "./components/TecnoFixRegisterOrder";
 import TecnoFixDiagnosisPage from "./components/TecnoFixDiagnosisPage";
+import TecnoFixDeliveryPage from "./components/TecnoFixDeliveryPage";
 import { logout as apiLogout } from "./Api/auth";
 import { ApiError } from "./Api/client";
 import { registerTechnician } from "./Api/technician";
@@ -37,6 +38,7 @@ function App() {
     else if (section === "Tipos de equipo") setView("equipmentTypes");
     else if (section === "Órdenes") setView("registerOrder");
     else if (section === "Diagnóstico") setView("diagnosis");
+    else if (section === "Entregas") setView("deliveries");
     else setView("dashboard");
   };
 
@@ -158,6 +160,19 @@ function App() {
     return (
       <TecnoFixDiagnosisPage
         userName={user.name}
+        onNavigate={handleNavigate}
+        onLogout={handleLogout}
+        onSessionExpired={(message) => handleRequireLogin(message, "error")}
+      />
+    );
+  }
+
+  // Entrega de equipos para técnicos y administradores
+  if (view === "deliveries" && (user.role === "ADMIN" || user.role === "TECHNICIAN")) {
+    return (
+      <TecnoFixDeliveryPage
+        userName={user.name}
+        role={role}
         onNavigate={handleNavigate}
         onLogout={handleLogout}
         onSessionExpired={(message) => handleRequireLogin(message, "error")}

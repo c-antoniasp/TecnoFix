@@ -1,0 +1,346 @@
+/* Estilos de la vista de entrega de equipos */
+
+.tf-delivery .tf-canvas {
+  overflow-y: auto;
+}
+
+.tf-delivery .tf-cardGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tf-deliveryGrid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.tf-deliveryGrid .tf-panel {
+  min-height: 0;
+}
+
+.tf-deliveryFormPanel {
+  overflow-y: auto;
+}
+
+.tf-deliveryControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tf-deliveryFilter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tf-delivery .tf-table {
+  min-width: 560px;
+}
+
+.tf-delivery .tf-table th,
+.tf-delivery .tf-table td {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.tf-delivery .tf-table tbody tr.is-selected {
+  background: #ECFDF5;
+}
+
+.tf-delivery .tf-table tbody tr.is-selected td {
+  border-bottom-color: #D1FAE5;
+}
+
+.tf-delivery .tf-table td.tf-cellWrap {
+  min-width: 120px;
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.tf-delivery .tf-buttonPrimary:hover:not(:disabled) {
+  background: var(--tf-green-deep);
+  border-color: var(--tf-green-deep);
+}
+
+.tf-deliveryCount {
+  min-width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--tf-canvas);
+  color: var(--tf-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.tf-deliveryAlert {
+  border-radius: 12px;
+  padding: 11px 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Color de error del sistema */
+.tf-deliveryAlertError {
+  color: #F56558;
+  background: #FEF1F0;
+  border: 1px solid #F56558;
+}
+
+.tf-deliveryAlertSuccess {
+  color: #065F46;
+  background: #D1FAE5;
+}
+
+.tf-deliveryForm {
+  padding: 16px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tf-deliveryFormHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.tf-deliveryEyebrow {
+  color: var(--tf-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tf-deliveryFormHeader h2 {
+  margin: 2px 0 0;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.tf-deliveryFormHeader p {
+  margin: 4px 0 0;
+  color: var(--tf-muted);
+  font-size: 13px;
+}
+
+.tf-deliverySummary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--tf-canvas);
+}
+
+.tf-deliverySummary div {
+  min-width: 0;
+}
+
+.tf-deliverySummaryWide {
+  grid-column: 1 / -1;
+}
+
+.tf-deliverySummary span {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--tf-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tf-deliverySummary strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.tf-deliveryField {
+  display: grid;
+  gap: 7px;
+}
+
+.tf-deliveryLabelRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tf-deliveryLabelRow label {
+  color: var(--tf-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tf-deliveryRequired {
+  color: #F56558;
+}
+
+.tf-deliveryOptional {
+  color: var(--tf-soft);
+  font-weight: 500;
+}
+
+/* Tooltip de ayuda en línea */
+.tf-deliveryHelp {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  color: var(--tf-soft);
+  cursor: help;
+  border-radius: 50%;
+}
+
+.tf-deliveryHelp:hover,
+.tf-deliveryHelp:focus-visible {
+  color: var(--tf-green-dark);
+}
+
+.tf-deliveryHelp:focus-visible {
+  outline: 2px solid var(--tf-green);
+  outline-offset: 2px;
+}
+
+.tf-deliveryHelp::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 240px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--tf-ink);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  z-index: 20;
+}
+
+.tf-deliveryHelp:hover::after,
+.tf-deliveryHelp:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tf-deliveryForm .tf-input,
+.tf-deliveryTextarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: var(--tf-ink);
+  font: inherit;
+  font-size: 14px;
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tf-deliveryTextarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.tf-deliveryForm .tf-input:focus,
+.tf-deliveryTextarea:focus {
+  border-color: #10B981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+}
+
+.tf-deliveryForm .tf-input[aria-invalid="true"] {
+  border-color: #F56558;
+}
+
+.tf-deliveryActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tf-deliveryActions .tf-button {
+  min-height: 40px;
+}
+
+.tf-deliveryEmpty {
+  max-width: 360px;
+  margin: auto;
+  padding: 32px 24px;
+  text-align: center;
+}
+
+.tf-deliveryEmptyIcon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ECFDF5;
+  color: #065F46;
+}
+
+.tf-deliveryEmpty h2 {
+  margin: 0 0 6px;
+  font-size: 19px;
+}
+
+.tf-deliveryEmpty p {
+  margin: 0;
+  color: var(--tf-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 1280px) {
+  .tf-deliveryGrid {
+    flex: none;
+    grid-template-columns: 1fr;
+  }
+
+  .tf-deliveryFormPanel {
+    overflow: visible;
+  }
+}
+
+@media (max-width: 640px) {
+  .tf-delivery .tf-cardGrid,
+  .tf-deliverySummary {
+    grid-template-columns: 1fr;
+  }
+
+  .tf-deliveryForm {
+    padding: 14px 16px 18px;
+  }
+
+  .tf-deliveryActions {
+    flex-direction: column-reverse;
+  }
+
+  .tf-deliveryActions .tf-button {
+    width: 100%;
+  }
+}

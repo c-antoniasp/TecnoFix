@@ -80,6 +80,85 @@ namespace TecnoFix.Services
             };
         }
 
+        // Obtener órdenes para entrega
+        public async Task<List<DeliveryOrderResponseDTO>> getOrdersForDelivery()
+        {
+            var orders = await _repairOrderRepository.findAllWithEquipmentType();
+            var clientsById = await _repairOrderRepository.findUsersByIds(orders.Select(o => o.clientId));
+
+            return orders.Select(order =>
+            {
+                clientsById.TryGetValue(order.clientId, out var client);
+                return new DeliveryOrderResponseDTO
+                {
+                    orderId = order.id,
+                    orderNumber = order.id,
+                    clientName = client?.name ?? "Cliente no disponible",
+                    clientRut = client?.rut,
+                    equipmentType = order.equipmentType?.name ?? string.Empty,
+                    brandModel = order.brandModel,
+                    serialNumber = order.serialNumber,
+                    accessories = order.accessories,
+                    status = order.status.ToString(),
+                    totalCost = order.totalCost,
+                    receivedAt = order.receivedAt,
+                    deliveredAt = order.deliveredAt,
+                    pickupName = order.pickupName,
+                    deliveryNotes = order.deliveryNotes
+                };
+            }).ToList();
+        }
+
+        // Registrar entrega validando estado de la orden
+        public async Task<RegisterDeliveryResponseDTO> registerDelivery(
+            int orderId, RegisterDeliveryRequestDTO request, Guid responsibleUserId)
+        {
+            var order = await _repairOrderRepository.findById(orderId);
+            if (order is null)
+                throw new BusinessException("La orden de reparación no existe", 404);
+
+            if (order.status != OrderStatus.READY_FOR_PICKUP && order.status != OrderStatus.REJECTED)
+                throw new BusinessException("El equipo aún no está listo para retiro");
+
+            if (request is null || string.IsNullOrWhiteSpace(request.pickupName))
+                throw new BusinessException("Debe completar el campo Nombre de quien retira el equipo");
+
+            var deliveredAt = DateTime.UtcNow;
+            var pickupName = request.pickupName.Trim();
+            var deliveryNotes = emptyToNull(request.deliveryNotes);
+
+            order.status = OrderStatus.DELIVERED;
+            order.pickupName = pickupName;
+            order.deliveryNotes = deliveryNotes;
+            order.deliveredAt = deliveredAt;
+
+            var logComment = deliveryNotes is null
+                ? $"Equipo entregado a {pickupName}"
+                : $"Equipo entregado a {pickupName}. Observaciones: {deliveryNotes}";
+
+            _repairOrderRepository.addOrderLog(new OrderLog
+            {
+                id = Guid.NewGuid(),
+                orderId = order.id,
+                responsibleUserId = responsibleUserId,
+                loggedStatus = OrderStatus.DELIVERED,
+                comment = logComment,
+                loggedAt = deliveredAt
+            });
+
+            await _repairOrderRepository.saveChanges();
+
+            return new RegisterDeliveryResponseDTO
+            {
+                orderNumber = order.id,
+                status = order.status.ToString(),
+                pickupName = pickupName,
+                deliveryNotes = deliveryNotes,
+                deliveredAt = deliveredAt,
+                message = $"Entrega de la orden N° {order.id} registrada exitosamente. Estado: «Entregada»."
+            };
+        }
+
         private static string? emptyToNull(string? value)
         {
             return string.IsNullOrWhiteSpace(value) ? null : value.Trim();

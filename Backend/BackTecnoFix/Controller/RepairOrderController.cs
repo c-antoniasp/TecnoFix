@@ -56,5 +56,43 @@ namespace TecnoFix.Controller
                 return StatusCode(500, new { message = "Ocurrió un error interno en el servidor." });
             }
         }
+
+        // Listar órdenes para entrega
+        [HttpGet("deliveries")]
+        public async Task<IActionResult> getOrdersForDelivery()
+        {
+            try
+            {
+                return Ok(await _repairOrderService.getOrdersForDelivery());
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Ocurrió un error interno en el servidor." });
+            }
+        }
+
+        // Registrar entrega de equipo
+        [HttpPost("{orderId:int}/delivery")]
+        public async Task<IActionResult> registerDelivery(int orderId, [FromBody] RegisterDeliveryRequestDTO request)
+        {
+            if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            {
+                return Unauthorized(new { message = "Debe iniciar sesión nuevamente." });
+            }
+
+            try
+            {
+                var result = await _repairOrderService.registerDelivery(orderId, request, userId);
+                return Ok(result);
+            }
+            catch (BusinessException ex)
+            {
+                return StatusCode(ex.statusCode, new { message = ex.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Ocurrió un error interno en el servidor." });
+            }
+        }
     }
 }

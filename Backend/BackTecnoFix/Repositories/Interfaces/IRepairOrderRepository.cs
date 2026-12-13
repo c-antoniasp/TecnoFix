@@ -13,6 +13,10 @@ namespace TecnoFix.Repositories
 
         Task<List<RepairOrder>> findByStatuses(params OrderStatus[] statuses);
 
+        Task<List<RepairOrder>> findAllWithEquipmentType();
+
+        Task<Dictionary<Guid, User>> findUsersByIds(IEnumerable<Guid> userIds);
+
         void addOrderLog(OrderLog orderLog);
 
         Task saveChanges();

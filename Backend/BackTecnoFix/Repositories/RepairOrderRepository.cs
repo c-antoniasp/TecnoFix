@@ -52,6 +52,26 @@ namespace TecnoFix.Repositories
                 .ToListAsync();
         }
 
+        public async Task<List<RepairOrder>> findAllWithEquipmentType()
+        {
+            return await _dbContext.repairOrders
+                .AsNoTracking()
+                .Include(o => o.equipmentType)
+                .OrderByDescending(o => o.id)
+                .ToListAsync();
+        }
+
+        public async Task<Dictionary<Guid, User>> findUsersByIds(IEnumerable<Guid> userIds)
+        {
+            var ids = userIds.Distinct().ToList();
+            if (ids.Count == 0) return new Dictionary<Guid, User>();
+
+            return await _dbContext.users
+                .AsNoTracking()
+                .Where(u => ids.Contains(u.id))
+                .ToDictionaryAsync(u => u.id);
+        }
+
         public void addOrderLog(OrderLog orderLog)
         {
             _dbContext.orderLogs.Add(orderLog);
