@@ -1,0 +1,66 @@
+/* ADM-002: estadísticas de órdenes dentro del panel del administrador. */
+.tf-statistics .tf-canvas { overflow-y: auto; }
+.tf-statistics .tf-canvas > * { flex-shrink: 0; }
+
+.tf-statsHeader h1 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.25; }
+.tf-statsHeader p { margin: 6px 0 0; color: var(--tf-muted); font-size: 14px; line-height: 1.5; }
+
+.tf-statsForm {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 220px)) 1fr; align-items: end; gap: 16px;
+  margin: 20px 0 16px; padding: 20px;
+  background: var(--tf-surface); border: 1px solid var(--tf-line); border-radius: 16px;
+}
+.tf-statsField { display: grid; gap: 8px; min-width: 0; }
+.tf-statsField .tf-input { width: 100%; height: 42px; border-radius: 8px; box-sizing: border-box; }
+.tf-statsField .tf-input:focus-visible { outline: 2px solid var(--tf-green); outline-offset: 2px; }
+/* Color de error obligatorio (REQ NF01). */
+.tf-statsField .tf-input[aria-invalid="true"] { border-color: #F56558; }
+.tf-statsLabel { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.tf-statsActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.tf-statsActions .tf-button { min-height: 42px; }
+
+/* Ayuda en línea tipo tooltip (REQ NF03): aparece con el mouse o con el teclado. */
+.tf-statsHelp {
+  position: relative; display: inline-grid; place-items: center;
+  width: 16px; height: 16px; border-radius: 50%; border: 1px solid currentColor;
+  color: var(--tf-soft); font-size: 10px; font-weight: 700; cursor: help;
+}
+.tf-statsHelp:hover, .tf-statsHelp:focus-visible { color: var(--tf-green-dark); }
+.tf-statsHelp:focus-visible { outline: 2px solid var(--tf-green); outline-offset: 2px; }
+.tf-statsHelp::after {
+  content: attr(data-tooltip);
+  position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%);
+  width: max-content; max-width: 240px; padding: 8px 10px; border-radius: 6px;
+  background: var(--tf-ink); color: #FFFFFF; font-size: 12px; font-weight: 500; line-height: 1.4; text-align: left;
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s; z-index: 10;
+}
+.tf-statsHelp:hover::after, .tf-statsHelp:focus-visible::after { opacity: 1; visibility: visible; }
+
+.tf-statsRange { margin: 0 0 12px; color: var(--tf-muted); font-size: 13px; font-weight: 600; }
+
+.tf-statsCards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.tf-statsCard { display: grid; align-content: start; gap: 6px; padding: 14px 16px; background: var(--tf-surface); border-radius: 16px; }
+.tf-statsCard.is-featured { color: #FFFFFF; background: linear-gradient(135deg, var(--tf-green-deep), var(--tf-ink)); }
+.tf-statsCardLabel { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
+.tf-statsCard.is-featured .tf-statsCardLabel { color: #A7F3D0; }
+.tf-statsCardValue { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; overflow-wrap: anywhere; }
+.tf-statsCardHint { color: var(--tf-soft); font-size: 11.5px; }
+
+.tf-statsTables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tf-statsTable { width: 100%; border-collapse: collapse; margin: 0 0 12px; }
+.tf-statsTable th, .tf-statsTable td { padding: 8px 20px; text-align: left; font-size: 13px; }
+.tf-statsTable th { color: var(--tf-soft); font-size: 12px; font-weight: 700; border-bottom: 1px solid var(--tf-line); }
+.tf-statsTable td { border-bottom: 1px solid var(--tf-canvas); }
+.tf-statsTable th:last-child, .tf-statsTable td:last-child { text-align: right; font-weight: 700; }
+.tf-statsTable tr:last-child td { border-bottom: 0; }
+
+@media (max-width: 1100px) {
+  .tf-statsCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tf-statsTables { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .tf-statsForm { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .tf-statsActions .tf-button { flex: 1; }
+  .tf-statsCards { grid-template-columns: minmax(0, 1fr); }
+}

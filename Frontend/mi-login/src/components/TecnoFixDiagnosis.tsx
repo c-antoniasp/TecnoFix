@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FC, FormEvent } from "react";
 import type { RepairOrderSummary } from "../Api/repairOrders";
 import { formatOrderCost, formatOrderDate } from "../utils/orderFormat";
+import ConfirmDialog from "./ConfirmDialog";
 import { DashboardLayout, RepairOrderStatusBadge } from "./TecnoFixDashboard";
 import "./TecnoFixDiagnosis.css";
 
@@ -61,6 +62,8 @@ const TecnoFixDiagnosis: FC<TecnoFixDiagnosisProps> = ({
   const [partsCost, setPartsCost] = useState<string>("");
   const [formError, setFormError] = useState<string | null>(null);
   const [search, setSearch] = useState<string>("");
+  // Valores ya validados que esperan la confirmación «¿Está seguro?» (NF01).
+  const [pendingValues, setPendingValues] = useState<DiagnosisFormValues | null>(null);
 
   const displayName = userName?.trim() || "Técnico";
 
@@ -69,6 +72,7 @@ const TecnoFixDiagnosis: FC<TecnoFixDiagnosisProps> = ({
     setLaborCost("");
     setPartsCost("");
     setFormError(null);
+    setPendingValues(null);
   }, [selectedOrder?.orderId]);
 
   const filteredOrders = useMemo(() => {
@@ -149,11 +153,18 @@ const TecnoFixDiagnosis: FC<TecnoFixDiagnosisProps> = ({
     }
 
     setFormError(null);
-    onSubmit(selectedOrder.orderId, {
+    setPendingValues({
       technicalDiagnosis: trimmedDiagnosis,
       laborCost: labor,
       partsCost: parts,
     });
+  };
+
+  const handleConfirm = (): void => {
+    if (!selectedOrder || !pendingValues || submitting) return;
+    const values = pendingValues;
+    setPendingValues(null);
+    onSubmit(selectedOrder.orderId, values);
   };
 
   return (
@@ -470,6 +481,19 @@ const TecnoFixDiagnosis: FC<TecnoFixDiagnosisProps> = ({
                 )}
               </aside>
             </section>
+      <ConfirmDialog
+        open={pendingValues !== null && selectedOrder !== null}
+        message={
+          <>
+            ¿Está seguro de registrar el diagnóstico y presupuesto de la orden{" "}
+            <strong>#{selectedOrder?.orderNumber}</strong> por un total de{" "}
+            <strong>{formatOrderCost((pendingValues?.laborCost ?? 0) + (pendingValues?.partsCost ?? 0))}</strong>?
+          </>
+        }
+        confirmLabel="Sí, registrar"
+        onConfirm={handleConfirm}
+        onCancel={() => setPendingValues(null)}
+      />
     </DashboardLayout>
   );
 };

@@ -8,6 +8,7 @@ import TecnoFixEquipmentTypes from "./components/TecnoFixEquipmentTypes";
 import TecnoFixRegisterOrder from "./components/TecnoFixRegisterOrder";
 import TecnoFixDiagnosisPage from "./components/TecnoFixDiagnosisPage";
 import TecnoFixClientOrders from "./components/TecnoFixClientOrders";
+import TecnoFixStatistics from "./components/TecnoFixStatistics";
 import { logout as apiLogout } from "./Api/auth";
 import { ApiError } from "./Api/client";
 import { registerTechnician } from "./Api/technician";
@@ -38,6 +39,7 @@ function App() {
     else if (section === "Tipos de equipo") setView("equipmentTypes");
     else if (section === "Órdenes") setView(user?.role === "CLIENT" ? "clientOrders" : "registerOrder");
     else if (section === "Diagnóstico") setView("diagnosis");
+    else if (section === "Estadísticas") setView("statistics");
     else setView("dashboard");
   };
 
@@ -166,6 +168,18 @@ function App() {
         onNavigate={handleNavigate}
         onLogout={handleLogout}
         onSessionExpired={(message) => handleRequireLogin(message, "error")}
+      />
+    );
+  }
+
+  // Estadísticas de órdenes (ADM-002): solo administradores.
+  if (view === "statistics" && user.role === "ADMIN") {
+    return (
+      <TecnoFixStatistics
+        userName={user.name}
+        onNavigate={handleNavigate}
+        onLogout={handleLogout}
+        onSessionExpired={handleSessionExpired}
       />
     );
   }

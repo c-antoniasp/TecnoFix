@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ConfirmDialog from './ConfirmDialog';
 
 // ==============================================================================
 // TecnoFix - Componente: EquipmentTypeManagement
@@ -34,7 +35,7 @@ type ConfirmActionType = 'CREATE' | 'UPDATE' | 'TOGGLE';
 
 interface ConfirmState {
   isOpen: boolean;
-  title: string;
+  confirmLabel: string;
   message: string;
   actionType: ConfirmActionType;
   targetId?: string;
@@ -64,7 +65,7 @@ export const EquipmentTypeManagement: React.FC<EquipmentTypeManagementProps> = (
   // Estado para el modal de confirmación obligatorio "¿Está seguro?" (REQ NF01)
   const [confirmState, setConfirmState] = useState<ConfirmState>({
     isOpen: false,
-    title: '¿Está seguro?',
+    confirmLabel: '',
     message: '',
     actionType: 'CREATE',
   });
@@ -116,7 +117,7 @@ export const EquipmentTypeManagement: React.FC<EquipmentTypeManagementProps> = (
       // Modo Edición: Solicitar confirmación "¿Está seguro?" (REQ NF01)
       setConfirmState({
         isOpen: true,
-        title: '¿Está seguro?',
+        confirmLabel: 'Sí, guardar cambios',
         message: `¿Está seguro de guardar los cambios para el tipo de equipo "${formData.name.trim()}"?`,
         actionType: 'UPDATE',
         targetId: editingItem.id,
@@ -126,7 +127,7 @@ export const EquipmentTypeManagement: React.FC<EquipmentTypeManagementProps> = (
       // Modo Registro: Solicitar confirmación "¿Está seguro?" (REQ NF01)
       setConfirmState({
         isOpen: true,
-        title: '¿Está seguro?',
+        confirmLabel: 'Sí, registrar',
         message: `¿Está seguro de registrar el nuevo tipo de equipo "${formData.name.trim()}"?`,
         actionType: 'CREATE',
         formData: { ...formData },
@@ -144,7 +145,7 @@ export const EquipmentTypeManagement: React.FC<EquipmentTypeManagementProps> = (
 
     setConfirmState({
       isOpen: true,
-      title: '¿Está seguro?',
+      confirmLabel: `Sí, ${actionLabel}`,
       message: `¿Está seguro de ${actionLabel} el tipo de equipo "${item.name}"? ${detail}`,
       actionType: 'TOGGLE',
       targetId: item.id,
@@ -731,97 +732,14 @@ export const EquipmentTypeManagement: React.FC<EquipmentTypeManagementProps> = (
         </div>
       )}
 
-      {/* Modal de Confirmación Obligatorio: "¿Está seguro?" (REQ NF01) */}
-      {confirmState.isOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(15, 23, 42, 0.75)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1100,
-            padding: '16px',
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '10px',
-              width: '100%',
-              maxWidth: '420px',
-              padding: '24px',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-              textAlign: 'center',
-            }}
-          >
-            <div
-              style={{
-                width: '48px',
-                height: '48px',
-                borderRadius: '50%',
-                backgroundColor: '#D1FAE5',
-                color: '#065F46',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                margin: '0 auto 16px auto',
-                fontSize: '24px',
-                fontWeight: 'bold',
-              }}
-            >
-              ?
-            </div>
-
-            <h3 style={{ margin: '0 0 8px 0', fontSize: '18px', color: '#0F172A', fontWeight: 'bold' }}>
-              {confirmState.title}
-            </h3>
-
-            <p style={{ margin: '0 0 24px 0', fontSize: '14px', color: '#64748B', lineHeight: '1.5' }}>
-              {confirmState.message}
-            </p>
-
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '12px' }}>
-              <button
-                type="button"
-                onClick={() => setConfirmState((prev) => ({ ...prev, isOpen: false }))}
-                style={{
-                  backgroundColor: '#FFFFFF',
-                  border: '1px solid #CBD5E1',
-                  color: '#64748B',
-                  padding: '9px 18px',
-                  borderRadius: '6px',
-                  fontSize: '14px',
-                  cursor: 'pointer',
-                  fontWeight: 500,
-                }}
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmAction}
-                style={{
-                  backgroundColor: '#065F46',
-                  color: '#FFFFFF',
-                  border: 'none',
-                  padding: '9px 20px',
-                  borderRadius: '6px',
-                  fontSize: '14px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                Sí, continuar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Confirmación obligatoria "¿Está seguro?" (REQ NF01), igual en todas las pantallas */}
+      <ConfirmDialog
+        open={confirmState.isOpen}
+        message={confirmState.message}
+        confirmLabel={confirmState.confirmLabel}
+        onConfirm={handleConfirmAction}
+        onCancel={() => setConfirmState((prev) => ({ ...prev, isOpen: false }))}
+      />
     </div>
   );
 };
