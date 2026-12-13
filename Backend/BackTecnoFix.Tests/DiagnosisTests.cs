@@ -123,6 +123,6 @@ public class DiagnosisTests : IAsyncLifetime
 
     private sealed class NoEmailService : IEmailService
     {
-        public Task SendEmailAsync(string to, string subject, string body, string? htmlBody = null) => Task.CompletedTask;
+        public Task SendEmailAsync(string to, string subject, string body, string? htmlBody = null, EmailAttachment? attachment = null) => Task.CompletedTask;
     }
 }

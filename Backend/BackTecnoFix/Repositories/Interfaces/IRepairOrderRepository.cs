@@ -20,6 +20,9 @@ namespace TecnoFix.Repositories
 
         Task<Dictionary<Guid, User>> findUsersByIds(IEnumerable<Guid> userIds);
 
+        // ORD-004: bitácora de una orden, del evento más reciente al más antiguo.
+        Task<List<OrderLog>> findLogsByOrderId(int orderId);
+
         void addOrderLog(OrderLog orderLog);
 
         Task saveChanges();

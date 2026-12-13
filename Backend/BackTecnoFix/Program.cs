@@ -108,6 +108,12 @@ builder.Services.AddScoped<IStatisticsRepository, StatisticsRepository>();
 builder.Services.AddScoped<IStatisticsService, StatisticsService>();
 builder.Services.AddScoped<IStatisticsPdfService, StatisticsPdfService>();
 
+// ORD-004: actualizar estado y notificar al cliente cuando el equipo
+// queda listo para retiro.
+builder.Services.AddScoped<IOrderStatusService, OrderStatusService>();
+builder.Services.AddScoped<IOrderNotificationService, OrderNotificationService>();
+builder.Services.AddSingleton<IOrderLogPdfGenerator, OrderLogPdfGenerator>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())

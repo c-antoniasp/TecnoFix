@@ -10,6 +10,7 @@ import TecnoFixDiagnosisPage from "./components/TecnoFixDiagnosisPage";
 import TecnoFixClientOrders from "./components/TecnoFixClientOrders";
 import TecnoFixStatistics from "./components/TecnoFixStatistics";
 import TecnoFixDeliveryPage from "./components/TecnoFixDeliveryPage";
+import TecnoFixOrderStatusPage from "./components/TecnoFixOrderStatusPage";
 import { logout as apiLogout } from "./Api/auth";
 import { ApiError } from "./Api/client";
 import { decideBudget, getClientOrderTracking, getClientOrders } from "./Api/repairOrders";
@@ -43,6 +44,7 @@ function App() {
     else if (section === "Diagnóstico") setView("diagnosis");
     else if (section === "Estadísticas") setView("statistics");
     else if (section === "Entregas") setView("deliveries");
+    else if (section === "Estado de órdenes") setView("orderStatus");
     else setView("dashboard");
   };
 
@@ -197,6 +199,18 @@ function App() {
         onLoadOrders={getClientOrders}
         onLoadTracking={getClientOrderTracking}
         onDecideBudget={decideBudget}
+      />
+    );
+  }
+
+  // Actualizar estado de la orden (ORD-004): solo técnicos.
+  if (view === "orderStatus" && user.role === "TECHNICIAN") {
+    return (
+      <TecnoFixOrderStatusPage
+        userName={user.name}
+        onNavigate={handleNavigate}
+        onLogout={handleLogout}
+        onSessionExpired={(message) => handleRequireLogin(message, "error")}
       />
     );
   }

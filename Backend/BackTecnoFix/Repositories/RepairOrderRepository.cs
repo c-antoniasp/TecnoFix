@@ -40,6 +40,7 @@ namespace TecnoFix.Repositories
         public async Task<RepairOrder?> findById(int orderId)
         {
             return await _dbContext.repairOrders
+                .Include(o => o.equipmentType)
                 .FirstOrDefaultAsync(o => o.id == orderId);
         }
 
@@ -111,6 +112,16 @@ namespace TecnoFix.Repositories
                 .AsNoTracking()
                 .Where(u => ids.Contains(u.id))
                 .ToDictionaryAsync(u => u.id);
+        }
+
+        public async Task<List<OrderLog>> findLogsByOrderId(int orderId)
+        {
+            return await _dbContext.orderLogs
+                .AsNoTracking()
+                .Where(log => log.orderId == orderId)
+                .OrderByDescending(log => log.loggedAt)
+                .ThenByDescending(log => log.id)
+                .ToListAsync();
         }
 
         public void addOrderLog(OrderLog orderLog)
