@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../Api/client";
-import { decideBudget, getClientOrders } from "../Api/repairOrders";
-import type { ClientRepairOrder } from "../Api/repairOrders";
-import { formatOrderCost, formatOrderDate } from "../utils/orderFormat";
+import type { ClientRepairOrder, ClientRepairOrderTracking, decideBudget, getClientOrderTracking, getClientOrders } from "../Api/repairOrders";
+import { formatOrderCost, formatOrderDate, formatOrderDateTime } from "../utils/orderFormat";
 import ConfirmDialog from "./ConfirmDialog";
 import { DashboardLayout, RepairOrderStatusBadge } from "./TecnoFixDashboard";
 
@@ -11,13 +10,23 @@ interface TecnoFixClientOrdersProps {
   onNavigate: (section: string) => void;
   onLogout: () => void;
   onSessionExpired: (message: string) => void;
+  onLoadOrders: typeof getClientOrders;
+  onLoadTracking: typeof getClientOrderTracking;
+  onDecideBudget: typeof decideBudget;
 }
+
+type TrackingResult = { orderId: number; refreshCount: number } & (
+  { data: ClientRepairOrderTracking } | { error: string }
+);
 
 const expiredSession = "Su sesión expiró. Inicie sesión nuevamente.";
 
-export default function TecnoFixClientOrders({ userName, onNavigate, onLogout, onSessionExpired }: TecnoFixClientOrdersProps) {
+export default function TecnoFixClientOrders({
+  userName, onNavigate, onLogout, onSessionExpired, onLoadOrders, onLoadTracking, onDecideBudget,
+}: TecnoFixClientOrdersProps) {
   const [orders, setOrders] = useState<ClientRepairOrder[]>([]);
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
+  const [tracking, setTracking] = useState<TrackingResult | null>(null);
   const [decision, setDecision] = useState<boolean | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -25,11 +34,18 @@ export default function TecnoFixClientOrders({ userName, onNavigate, onLogout, o
   const [loadError, setLoadError] = useState("");
   const [notice, setNotice] = useState<{ message: string; error: boolean } | null>(null);
   const submission = useRef<AbortController | null>(null);
-  const selected = orders.find(({ order }) => order.orderId === selectedOrderId);
+  const selectedSummary = orders.find(({ order }) => order.orderId === selectedOrderId)?.order;
+  const orderId = selectedSummary?.orderId;
+  const trackingResult = tracking?.orderId === orderId && tracking?.refreshCount === refreshCount ? tracking : null;
+  const tracked = trackingResult && "data" in trackingResult ? trackingResult.data : null;
+  const selected = tracked?.detail;
+  const trackingError = trackingResult && "error" in trackingResult ? trackingResult.error : "";
+  const trackingLoading = orderId !== undefined && !trackingResult;
+  const panelOrder = selected?.order ?? selectedSummary;
 
   useEffect(() => {
     const controller = new AbortController();
-    getClientOrders(controller.signal)
+    onLoadOrders(controller.signal)
       .then((nextOrders) => {
         if (!controller.signal.aborted) setOrders(nextOrders);
       })
@@ -42,7 +58,31 @@ export default function TecnoFixClientOrders({ userName, onNavigate, onLogout, o
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [refreshCount, onSessionExpired]);
+  }, [refreshCount, onLoadOrders, onSessionExpired]);
+
+  useEffect(() => {
+    if (orderId === undefined) return;
+
+    const controller = new AbortController();
+    onLoadTracking(orderId, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setTracking({ orderId, refreshCount, data });
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        if (error instanceof ApiError && error.status === 401) {
+          onSessionExpired(expiredSession);
+          return;
+        }
+        setTracking({
+          orderId,
+          refreshCount,
+          error: error instanceof Error ? error.message : "No se pudo cargar el seguimiento de la orden.",
+        });
+      });
+
+    return () => controller.abort();
+  }, [orderId, refreshCount, onLoadTracking, onSessionExpired]);
 
   useEffect(() => () => submission.current?.abort(), []);
 
@@ -63,7 +103,7 @@ export default function TecnoFixClientOrders({ userName, onNavigate, onLogout, o
     setSubmitting(true);
 
     try {
-      const response = await decideBudget(orderId, decision, controller.signal);
+      const response = await onDecideBudget(orderId, decision, controller.signal);
       if (controller.signal.aborted) return;
       setOrders((current) => current.map((item) => item.order.orderId === orderId
         ? {
@@ -75,6 +115,7 @@ export default function TecnoFixClientOrders({ userName, onNavigate, onLogout, o
           }
         : item));
       setNotice({ message: response.message, error: false });
+      refresh();
     } catch (error) {
       if (controller.signal.aborted) return;
       if (error instanceof ApiError && error.status === 401) {
@@ -131,6 +172,7 @@ export default function TecnoFixClientOrders({ userName, onNavigate, onLogout, o
                     disabled={submitting}
                     aria-pressed={selectedOrderId === order.orderId}
                     onClick={() => {
+                      if (selectedOrderId !== order.orderId) setTracking(null);
                       setSelectedOrderId(order.orderId);
                       setNotice(null);
                     }}
@@ -146,15 +188,20 @@ export default function TecnoFixClientOrders({ userName, onNavigate, onLogout, o
             </ul>
           )}
         </section>
-        <section className="tf-panel" aria-labelledby="tf-client-order-detail-title" aria-busy={submitting}>
+        <section className="tf-panel" aria-labelledby="tf-client-order-detail-title" aria-busy={submitting || trackingLoading}>
           <header className="tf-panelHeader">
-            <h2 id="tf-client-order-detail-title">{selected ? `Orden #${selected.order.orderNumber}` : "Detalle de la orden"}</h2>
-            {selected && <RepairOrderStatusBadge status={selected.order.status} />}
+            <h2 id="tf-client-order-detail-title">{panelOrder ? `Orden #${panelOrder.orderNumber}` : "Detalle de la orden"}</h2>
+            {panelOrder && <RepairOrderStatusBadge status={panelOrder.status} />}
           </header>
-          {selected ? (
+          {!panelOrder && <p className="tf-empty">Seleccione una orden para ver su detalle.</p>}
+          {trackingLoading && <p className="tf-empty" role="status">Cargando seguimiento…</p>}
+          {trackingError && <p className="tf-alert tf-alertError" role="alert">{trackingError}</p>}
+          {tracked && selected && (
             <div className="tf-clientOrderBody">
               <dl className="tf-clientOrderFacts">
-                <div><dt>Equipo</dt><dd>{selected.order.equipmentType} · {selected.order.brandModel}</dd></div>
+                <div><dt>Equipo</dt><dd>{selected.order.equipmentType ? `${selected.order.equipmentType} · ` : ""}{selected.order.brandModel}</dd></div>
+                {tracked.serialNumber && <div><dt>Número de serie</dt><dd>{tracked.serialNumber}</dd></div>}
+                {tracked.accessories && <div><dt>Accesorios</dt><dd>{tracked.accessories}</dd></div>}
                 <div><dt>Recepción</dt><dd>{formatOrderDate(selected.order.receivedAt)}</dd></div>
                 <div><dt>Falla reportada</dt><dd>{selected.order.reportedFailure}</dd></div>
               </dl>
@@ -190,8 +237,19 @@ export default function TecnoFixClientOrders({ userName, onNavigate, onLogout, o
                 </div>
               )}
               {submitting && <p role="status">Registrando decisión…</p>}
+              <h3 id="tf-client-order-history-title">Historial de estados</h3>
+              {tracked.history.length > 0 ? (
+                <ol className="tf-clientOrderHistory" aria-labelledby="tf-client-order-history-title" role="list">
+                  {tracked.history.map(({ id, status, loggedAt }) => (
+                    <li key={id}>
+                      <RepairOrderStatusBadge status={status} />
+                      <time dateTime={loggedAt}>{formatOrderDateTime(loggedAt)}</time>
+                    </li>
+                  ))}
+                </ol>
+              ) : <p className="tf-device">Esta orden aún no tiene cambios de estado registrados.</p>}
             </div>
-          ) : <p className="tf-empty">Seleccione una orden para ver su detalle.</p>}
+          )}
         </section>
       </div>
       <ConfirmDialog

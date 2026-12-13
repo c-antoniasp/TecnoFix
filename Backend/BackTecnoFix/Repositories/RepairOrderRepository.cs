@@ -54,6 +54,15 @@ namespace TecnoFix.Repositories
                 .ToListAsync();
         }
 
+        public Task<RepairOrder?> findClientOrderTracking(int orderId, Guid clientId)
+        {
+            return _dbContext.repairOrders
+                .AsNoTracking()
+                .Include(order => order.equipmentType)
+                .Include(order => order.logs)
+                .SingleOrDefaultAsync(order => order.id == orderId && order.clientId == clientId);
+        }
+
         public async Task<bool> trySaveBudgetDecision(RepairOrder order, bool approved, OrderLog decisionLog)
         {
             order.status = decisionLog.loggedStatus;

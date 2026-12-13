@@ -126,6 +126,67 @@ public class BudgetDecisionApiTests : IAsyncLifetime
         Assert.False(refreshed.canDecideBudget);
         Assert.Equal(availableForPickup, refreshed.availableForPickup);
         Assert.Equal(status.ToString(), refreshed.order.status);
+
+        var tracking = await client.GetFromJsonAsync<ClientRepairOrderTrackingDTO>(trackingUrl(quotedOrderId));
+        Assert.NotNull(tracking);
+        Assert.Equal(status.ToString(), tracking.detail.order.status);
+        Assert.Equal(status.ToString(), tracking.history[^1].status);
+        Assert.Equal(decision.decisionDate, tracking.history[^1].loggedAt);
+    }
+
+    [Fact]
+    public async Task trackingReturnsOrderDetailsBudgetAndCompleteChronologicalHistory()
+    {
+        using var client = createClient();
+        await login(client, owner);
+        using var response = await client.GetAsync(trackingUrl(quotedOrderId));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var tracking = await response.Content.ReadFromJsonAsync<ClientRepairOrderTrackingDTO>();
+        Assert.NotNull(tracking);
+        Assert.Equal(quotedOrderId, tracking.detail.order.orderId);
+        Assert.Equal("QUOTED", tracking.detail.order.status);
+        Assert.Equal("Notebook", tracking.detail.order.equipmentType);
+        Assert.Equal("Lenovo ThinkPad", tracking.detail.order.brandModel);
+        Assert.Equal("No enciende", tracking.detail.order.reportedFailure);
+        Assert.Equal("SN-1001", tracking.serialNumber);
+        Assert.Equal("Cargador", tracking.accessories);
+        Assert.Equal(new RepairOrderBudgetDTO("Cargador dañado", 8000, 10000, 18000), tracking.detail.budget);
+
+        using var scope = factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var logs = await context.orderLogs.Where(log => log.orderId == quotedOrderId)
+            .OrderBy(log => log.loggedAt).ThenBy(log => log.loggedStatus).ToListAsync();
+        Assert.Equal(new[] { "RECEIVED", "IN_DIAGNOSIS", "QUOTED" }, tracking.history.Select(log => log.status));
+        Assert.Equal(logs.Select(log => log.id), tracking.history.Select(log => log.id));
+        Assert.Equal(logs.Select(log => log.loggedAt), tracking.history.Select(log => log.loggedAt));
+        Assert.All(tracking.history, log => Assert.Equal(DateTimeKind.Utc, log.loggedAt.Kind));
+    }
+
+    [Fact]
+    public async Task trackingReturnsAnOrderWithoutBudgetOrHistory()
+    {
+        using var scope = factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await context.orderLogs.Where(log => log.orderId == receivedOrderId).ExecuteDeleteAsync();
+
+        using var client = createClient();
+        await login(client, owner);
+        var tracking = await client.GetFromJsonAsync<ClientRepairOrderTrackingDTO>(trackingUrl(receivedOrderId));
+
+        Assert.NotNull(tracking);
+        Assert.Equal("RECEIVED", tracking.detail.order.status);
+        Assert.Null(tracking.detail.budget);
+        Assert.Empty(tracking.history);
+    }
+
+    [Fact]
+    public async Task trackingRejectsOtherClientsOrdersEvenWithAClientIdInTheQuery()
+    {
+        using var client = createClient();
+        await login(client, owner);
+        using var response = await client.GetAsync(trackingUrl(otherOrderId) + $"?clientId={otherClient.id}");
+        await assertRejection(response, HttpStatusCode.Forbidden, "No tiene acceso a esta orden.");
     }
 
     [Fact]
@@ -156,8 +217,10 @@ public class BudgetDecisionApiTests : IAsyncLifetime
         if (role.HasValue) await login(client, role == UserRole.ADMIN ? admin : technician);
 
         using var list = await client.GetAsync(endpoint + "/mine");
+        using var tracking = await client.GetAsync(trackingUrl(quotedOrderId));
         using var response = await client.PutAsJsonAsync(decisionUrl(quotedOrderId), new { approved = true });
         Assert.Equal(status, list.StatusCode);
+        Assert.Equal(status, tracking.StatusCode);
         Assert.Equal(status, response.StatusCode);
     }
 
@@ -177,6 +240,8 @@ public class BudgetDecisionApiTests : IAsyncLifetime
         await login(client, owner);
         using var response = await client.PutAsJsonAsync(decisionUrl(int.MaxValue), new { approved = true });
         await assertRejection(response, HttpStatusCode.NotFound, "La orden no existe.");
+        using var tracking = await client.GetAsync(trackingUrl(int.MaxValue));
+        await assertRejection(tracking, HttpStatusCode.NotFound, "La orden no existe.");
     }
 
     [Fact]
@@ -223,6 +288,8 @@ public class BudgetDecisionApiTests : IAsyncLifetime
 
     private static string decisionUrl(int orderId) => $"{endpoint}/{orderId}/budget-decision";
 
+    private static string trackingUrl(int orderId) => $"{endpoint}/{orderId}/tracking";
+
     private static async Task assertRejection(HttpResponseMessage response, HttpStatusCode status, string message)
     {
         Assert.Equal(status, response.StatusCode);
@@ -242,7 +309,9 @@ public class BudgetDecisionApiTests : IAsyncLifetime
             clientId = clientId,
             equipmentTypeId = equipmentTypeId,
             brandModel = "Lenovo ThinkPad",
-            faultDescription = "No enciende"
+            faultDescription = "No enciende",
+            serialNumber = "SN-1001",
+            accessories = "Cargador"
         }, admin.id, isTechnician: false);
         return result.orderNumber;
     }

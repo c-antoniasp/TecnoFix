@@ -75,6 +75,23 @@ namespace TecnoFix.Controller
             }
         }
 
+        [HttpGet("{orderId:int}/tracking")]
+        [Authorize(Roles = "CLIENT")]
+        public async Task<IActionResult> getClientOrderTracking(int orderId)
+        {
+            if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var clientId) || clientId == Guid.Empty)
+                return Unauthorized(new { message = "Debe iniciar sesión nuevamente." });
+
+            try
+            {
+                return Ok(await _repairOrderService.getClientOrderTracking(orderId, clientId));
+            }
+            catch (BusinessException ex)
+            {
+                return StatusCode(ex.statusCode, new { message = ex.Message });
+            }
+        }
+
         [HttpPut("{orderId:int}/budget-decision")]
         [Authorize(Roles = "CLIENT")]
         public async Task<IActionResult> decideBudget(int orderId, [FromBody] BudgetDecisionRequestDTO request)

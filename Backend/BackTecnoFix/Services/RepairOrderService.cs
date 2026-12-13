@@ -31,12 +31,42 @@ namespace TecnoFix.Services
             await validateClient(clientId);
             var orders = await _repairOrderRepository.findByClient(clientId);
 
-            return orders.Select(order => new ClientRepairOrderDTO(
-                RepairOrderSummaryDTO.fromOrder(order),
-                order.technicalDiagnosis is not null || order.status == OrderStatus.QUOTED || order.budgetApproved.HasValue
-                    ? new RepairOrderBudgetDTO(order.technicalDiagnosis, order.laborCost, order.partsCost, order.totalCost)
-                    : null,
-                order.canDecideBudget, order.availableForPickup, order.decisionDate)).ToList();
+            return orders.Select(toClientOrder).ToList();
+        }
+
+        public async Task<ClientRepairOrderTrackingDTO> getClientOrderTracking(int orderId, Guid clientId)
+        {
+            await validateClient(clientId);
+            var order = await _repairOrderRepository.findClientOrderTracking(orderId, clientId);
+
+            if (order is null)
+            {
+                if (await _repairOrderRepository.findById(orderId) is null)
+                    throw new BusinessException("La orden no existe.", 404);
+
+                throw new BusinessException("No tiene acceso a esta orden.", 403);
+            }
+
+            var history = order.logs
+                .OrderBy(log => log.loggedAt)
+                .ThenBy(log => log.loggedStatus)
+                .ThenBy(log => log.id)
+                .Select(log => new RepairOrderHistoryEntryDTO(
+                    log.id, log.loggedStatus.ToString(), DateTime.SpecifyKind(log.loggedAt, DateTimeKind.Utc)))
+                .ToList();
+
+            return new ClientRepairOrderTrackingDTO(toClientOrder(order), order.serialNumber, order.accessories, history);
+        }
+
+        private static ClientRepairOrderDTO toClientOrder(RepairOrder order)
+        {
+            var budget = order.technicalDiagnosis is not null || order.status == OrderStatus.QUOTED || order.budgetApproved.HasValue
+                ? new RepairOrderBudgetDTO(order.technicalDiagnosis, order.laborCost, order.partsCost, order.totalCost)
+                : null;
+
+            return new ClientRepairOrderDTO(
+                RepairOrderSummaryDTO.fromOrder(order), budget,
+                order.canDecideBudget, order.availableForPickup, order.decisionDate);
         }
 
         public async Task<BudgetDecisionResponseDTO> decideBudget(int orderId, Guid clientId, BudgetDecisionRequestDTO request)
