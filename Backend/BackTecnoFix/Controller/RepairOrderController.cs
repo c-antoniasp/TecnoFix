@@ -20,8 +20,8 @@ namespace TecnoFix.Controller
         }
 
         // Listado de clientes para el campo «Cliente» del formulario.
-        [HttpGet("clients")]
         [Authorize(Roles = "ADMIN,TECHNICIAN")]
+        [HttpGet("clients")]
         public async Task<IActionResult> getClients()
         {
             try
@@ -34,8 +34,8 @@ namespace TecnoFix.Controller
             }
         }
 
-        [HttpPost]
         [Authorize(Roles = "ADMIN,TECHNICIAN")]
+        [HttpPost]
         public async Task<IActionResult> registerOrder([FromBody] RegisterRepairOrderRequestDTO request)
         {
             if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
@@ -75,6 +75,23 @@ namespace TecnoFix.Controller
             }
         }
 
+        [HttpGet("{orderId:int}/tracking")]
+        [Authorize(Roles = "CLIENT")]
+        public async Task<IActionResult> getClientOrderTracking(int orderId)
+        {
+            if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var clientId) || clientId == Guid.Empty)
+                return Unauthorized(new { message = "Debe iniciar sesión nuevamente." });
+
+            try
+            {
+                return Ok(await _repairOrderService.getClientOrderTracking(orderId, clientId));
+            }
+            catch (BusinessException ex)
+            {
+                return StatusCode(ex.statusCode, new { message = ex.Message });
+            }
+        }
+
         [HttpPut("{orderId:int}/budget-decision")]
         [Authorize(Roles = "CLIENT")]
         public async Task<IActionResult> decideBudget(int orderId, [FromBody] BudgetDecisionRequestDTO request)
@@ -89,6 +106,46 @@ namespace TecnoFix.Controller
             catch (BusinessException ex)
             {
                 return StatusCode(ex.statusCode, new { message = ex.Message });
+            }
+        }
+
+        // Listar órdenes para entrega
+        [Authorize(Roles = "ADMIN,TECHNICIAN")]
+        [HttpGet("deliveries")]
+        public async Task<IActionResult> getOrdersForDelivery()
+        {
+            try
+            {
+                return Ok(await _repairOrderService.getOrdersForDelivery());
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Ocurrió un error interno en el servidor." });
+            }
+        }
+
+        // Registrar entrega de equipo
+        [Authorize(Roles = "ADMIN,TECHNICIAN")]
+        [HttpPost("{orderId:int}/delivery")]
+        public async Task<IActionResult> registerDelivery(int orderId, [FromBody] RegisterDeliveryRequestDTO request)
+        {
+            if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            {
+                return Unauthorized(new { message = "Debe iniciar sesión nuevamente." });
+            }
+
+            try
+            {
+                var result = await _repairOrderService.registerDelivery(orderId, request, userId);
+                return Ok(result);
+            }
+            catch (BusinessException ex)
+            {
+                return StatusCode(ex.statusCode, new { message = ex.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Ocurrió un error interno en el servidor." });
             }
         }
     }

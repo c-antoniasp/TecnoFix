@@ -1,0 +1,373 @@
+{
+  "info": {
+    "name": "TecnoFix - ORD-004 Actualizar estado de la orden",
+    "description": "Pruebas del requerimiento ORD-004: listado de ordenes, transiciones validas, comentario obligatorio, bitacora y aviso al cliente cuando la orden pasa a 'Lista para retiro'.\n\nAntes de ejecutar:\n1. Crear las ordenes de prueba: dotnet run --project Backend/TecnoFix.Ord004.Seed\n2. Generar un JWT de tecnico: dotnet user-jwts create --project Backend/BackTecnoFix --name \"3\" --role TECHNICIAN --claim \"nameid=3\" --output token\n3. Levantar el backend: dotnet run --project Backend/BackTecnoFix --launch-profile http\n4. Ejecutar esta coleccion con el token en la variable 'token'.\n\nLa coleccion modifica el estado de las ordenes de prueba; para repetirla hay que regenerar el seed (dotnet run --project Backend/TecnoFix.Ord004.Seed).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5032"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "orderReceived",
+      "value": ""
+    },
+    {
+      "key": "orderInDiagnosis",
+      "value": ""
+    },
+    {
+      "key": "orderQuoted",
+      "value": ""
+    },
+    {
+      "key": "orderInRepair",
+      "value": ""
+    },
+    {
+      "key": "orderDelivered",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Listado de ordenes y preparacion de variables",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+              "",
+              "const orders = pm.response.json();",
+              "",
+              "pm.test(\"devuelve el listado de ordenes\", () => {",
+              "  pm.expect(orders).to.be.an(\"array\");",
+              "  pm.expect(orders.length).to.be.greaterThan(0);",
+              "});",
+              "",
+              "pm.test(\"cada orden informa su nombre de cliente\", () => {",
+              "  pm.expect(orders[0].clientName).to.be.a(\"string\").and.not.empty;",
+              "});",
+              "",
+              "pm.test(\"cada orden informa sus transiciones validas\", () => {",
+              "  pm.expect(orders[0].allowedNextStatuses).to.be.an(\"array\");",
+              "});",
+              "",
+              "const pick = (status) => orders.find((order) => order.status === status);",
+              "",
+              "const received = pick(\"RECEIVED\");",
+              "const inDiagnosis = pick(\"IN_DIAGNOSIS\");",
+              "const quoted = pick(\"QUOTED\");",
+              "const inRepair = pick(\"IN_REPAIR\");",
+              "const delivered = pick(\"DELIVERED\");",
+              "",
+              "pm.test(\"existen ordenes de prueba en los estados necesarios\", () => {",
+              "  pm.expect(received, \"RECEIVED\").to.exist;",
+              "  pm.expect(inDiagnosis, \"IN_DIAGNOSIS\").to.exist;",
+              "  pm.expect(quoted, \"QUOTED\").to.exist;",
+              "  pm.expect(inRepair, \"IN_REPAIR\").to.exist;",
+              "  pm.expect(delivered, \"DELIVERED\").to.exist;",
+              "});",
+              "",
+              "pm.collectionVariables.set(\"orderReceived\", received ? received.orderId : \"\");",
+              "pm.collectionVariables.set(\"orderInDiagnosis\", inDiagnosis ? inDiagnosis.orderId : \"\");",
+              "pm.collectionVariables.set(\"orderQuoted\", quoted ? quoted.orderId : \"\");",
+              "pm.collectionVariables.set(\"orderInRepair\", inRepair ? inRepair.orderId : \"\");",
+              "pm.collectionVariables.set(\"orderDelivered\", delivered ? delivered.orderId : \"\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/technician/orders"
+      }
+    },
+    {
+      "name": "02 - Comentario obligatorio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+              "pm.test(\"mensaje de comentario obligatorio\", () => {",
+              "  pm.expect(pm.response.json().message).to.eql(\"Debe ingresar un comentario del avance\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"QUOTED\",\n  \"comment\": \"   \"\n}"
+        },
+        "url": "{{baseUrl}}/api/technician/orders/{{orderInDiagnosis}}/status"
+      }
+    },
+    {
+      "name": "03 - Transicion invalida (no se pueden saltar estados)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+              "pm.test(\"rechaza IN_DIAGNOSIS -> IN_REPAIR\", () => {",
+              "  pm.expect(pm.response.json().message).to.eql(\"La transición de estado no es válida\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_REPAIR\",\n  \"comment\": \"Intento de saltar el presupuesto\"\n}"
+        },
+        "url": "{{baseUrl}}/api/technician/orders/{{orderInDiagnosis}}/status"
+      }
+    },
+    {
+      "name": "04 - Presupuestada -> En reparacion la realiza el cliente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+              "pm.test(\"el tecnico no puede aprobar el presupuesto\", () => {",
+              "  pm.expect(pm.response.json().message).to.eql(\"La transición de estado no es válida\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_REPAIR\",\n  \"comment\": \"Intento de aprobar el presupuesto como tecnico\"\n}"
+        },
+        "url": "{{baseUrl}}/api/technician/orders/{{orderQuoted}}/status"
+      }
+    },
+    {
+      "name": "05 - Una orden entregada no se puede modificar",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+              "pm.test(\"mensaje de orden entregada\", () => {",
+              "  pm.expect(pm.response.json().message).to.eql(\"La orden ya fue entregada y no puede modificarse\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"READY_FOR_PICKUP\",\n  \"comment\": \"Intento de modificar una orden entregada\"\n}"
+        },
+        "url": "{{baseUrl}}/api/technician/orders/{{orderDelivered}}/status"
+      }
+    },
+    {
+      "name": "06 - Orden inexistente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));",
+              "pm.test(\"mensaje de orden inexistente\", () => {",
+              "  pm.expect(pm.response.json().message).to.eql(\"La orden de reparación no existe\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_DIAGNOSIS\",\n  \"comment\": \"Orden que no existe\"\n}"
+        },
+        "url": "{{baseUrl}}/api/technician/orders/999999/status"
+      }
+    },
+    {
+      "name": "07 - Recibida -> En diagnostico la realiza ORD-002",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+              "const body = pm.response.json();",
+              "pm.test(\"el tecnico abre la orden desde Diagnostico (ORD-002)\", () => {",
+              "  pm.expect(body.message).to.eql(\"La transición de estado no es válida\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_DIAGNOSIS\",\n  \"comment\": \"Equipo recibido, se inicia el diagnostico\"\n}"
+        },
+        "url": "{{baseUrl}}/api/technician/orders/{{orderReceived}}/status"
+      }
+    },
+    {
+      "name": "08 - En reparacion -> Lista para retiro (avisa al cliente)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"la orden queda lista para retiro\", () => {",
+              "  pm.expect(body.status).to.eql(\"READY_FOR_PICKUP\");",
+              "});",
+              "",
+              "pm.test(\"se informa el canal de notificacion\", () => {",
+              "  pm.expect(body.notificationChannel).to.eql(\"EMAIL\");",
+              "});",
+              "",
+              "pm.test(\"se genero el PDF con la bitacora\", () => {",
+              "  pm.expect(body.pdfFileName).to.match(/^bitacora-orden-\\d+\\.pdf$/);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"READY_FOR_PICKUP\",\n  \"comment\": \"Reparacion finalizada, equipo listo para retiro\"\n}"
+        },
+        "url": "{{baseUrl}}/api/technician/orders/{{orderInRepair}}/status"
+      }
+    },
+    {
+      "name": "09 - Bitacora de la orden actualizada",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+              "",
+              "const logs = pm.response.json();",
+              "",
+              "pm.test(\"la bitacora no esta vacia\", () => {",
+              "  pm.expect(logs).to.be.an(\"array\");",
+              "  pm.expect(logs.length).to.be.greaterThan(0);",
+              "});",
+              "",
+              "pm.test(\"el evento mas reciente es READY_FOR_PICKUP\", () => {",
+              "  pm.expect(logs[0].status).to.eql(\"READY_FOR_PICKUP\");",
+              "});",
+              "",
+              "pm.test(\"guarda el comentario del avance\", () => {",
+              "  pm.expect(logs[0].comment).to.eql(\"Reparacion finalizada, equipo listo para retiro\");",
+              "});",
+              "",
+              "pm.test(\"guarda el tecnico responsable y la fecha\", () => {",
+              "  pm.expect(logs[0].responsibleName).to.be.a(\"string\").and.not.empty;",
+              "  pm.expect(logs[0].createdAt).to.be.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/technician/orders/{{orderInRepair}}/logs"
+      }
+    }
+  ]
+}

@@ -140,7 +140,7 @@ public class TechnicianFlowTests
         internal List<(string to, string subject, string body)> sent { get; } = new();
         internal Exception? failure { get; set; }
 
-        public Task SendEmailAsync(string to, string subject, string body, string? htmlBody = null)
+        public Task SendEmailAsync(string to, string subject, string body, string? htmlBody = null, EmailAttachment? attachment = null)
         {
             if (failure is not null)
             {

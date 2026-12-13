@@ -1,0 +1,300 @@
+/* ORD-004: listado de órdenes y actualización de estado.
+   Reutiliza los tokens y clases base del dashboard y del formulario de
+   diagnóstico para mantener el mismo estándar visual. */
+
+.tf-orderStatus .tf-canvas {
+  overflow-y: auto;
+}
+
+.tf-orderStatus .tf-cardGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tf-orderStatusGrid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 430px);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.tf-orderStatusGrid > .tf-panel {
+  min-height: 0;
+}
+
+.tf-orderStatus .tf-table {
+  min-width: 720px;
+}
+
+.tf-orderStatus .tf-table th,
+.tf-orderStatus .tf-table td {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.tf-orderStatus .tf-table tbody tr.is-selected {
+  background: #ECFDF5;
+}
+
+.tf-orderStatus .tf-table tbody tr.is-selected td {
+  border-bottom-color: #D1FAE5;
+}
+
+.tf-orderStatus .tf-table td.tf-cellClient {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tf-orderStatus .tf-table td.tf-cellEquipment {
+  min-width: 120px;
+}
+
+.tf-statusSide {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tf-statusSide > .tf-panel:first-child {
+  flex: 0 1 auto;
+  overflow-y: auto;
+}
+
+.tf-logsPanel {
+  flex: 1 1 auto;
+  min-height: 260px;
+  position: relative;
+}
+
+.tf-logsActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tf-logsOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.tf-logsPanel.is-expanded {
+  position: fixed;
+  inset: 24px;
+  z-index: 91;
+  max-height: none;
+  overflow: hidden;
+  border-radius: 24px;
+  box-shadow: 0 32px 90px rgba(15, 23, 42, 0.35);
+}
+
+.tf-logsPanel.is-expanded .tf-logsBody {
+  overflow-y: auto;
+}
+
+.tf-logsPanel.is-expanded .tf-logComment {
+  font-size: 14px;
+}
+
+.tf-logsPanel.is-expanded .tf-logTop time {
+  font-size: 12.5px;
+}
+
+.tf-logsBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 16px 16px;
+}
+
+.tf-orderStatus .tf-select {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: var(--tf-ink);
+  font: inherit;
+  font-size: 14px;
+  padding: 0 14px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tf-orderStatus .tf-select:focus {
+  border-color: #10B981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+}
+
+.tf-orderStatus .tf-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tf-notice {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.tf-notice span {
+  overflow-wrap: anywhere;
+}
+
+.tf-statusLocked {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--tf-canvas);
+  color: #334155;
+}
+
+.tf-statusLocked strong {
+  display: block;
+  font-size: 13px;
+}
+
+.tf-statusLocked p {
+  margin: 4px 0 0;
+  color: var(--tf-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tf-logList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.tf-logItem {
+  display: flex;
+  gap: 10px;
+}
+
+.tf-logDot {
+  width: 9px;
+  height: 9px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: var(--tf-green, #10B981);
+  flex: none;
+}
+
+.tf-logBody {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--tf-line);
+}
+
+.tf-logItem:last-child .tf-logBody {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.tf-logTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tf-logTop time {
+  color: var(--tf-muted);
+  font-size: 11.5px;
+}
+
+.tf-logComment {
+  margin: 6px 0 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tf-logAuthor {
+  color: var(--tf-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+@media (max-width: 1280px) {
+  .tf-orderStatusGrid {
+    flex: none;
+    grid-template-columns: 1fr;
+  }
+
+  .tf-statusSide > .tf-panel:first-child,
+  .tf-logsPanel,
+  .tf-logsBody {
+    overflow: visible;
+  }
+
+  .tf-logsPanel {
+    min-height: 240px;
+  }
+}
+
+@media (max-width: 900px) {
+  .tf-orderStatus .tf-navGroup {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tf-orderStatus .tf-footerActions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .tf-orderStatus .tf-cardGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .tf-logsPanel {
+    min-height: 220px;
+  }
+
+  .tf-logsPanel.is-expanded {
+    inset: 10px;
+    border-radius: 16px;
+  }
+
+  .tf-orderStatus .tf-navGroup {
+    grid-template-columns: 1fr;
+  }
+
+  .tf-orderStatus .tf-orderSummary {
+    grid-template-columns: 1fr;
+  }
+
+  .tf-orderStatus .tf-form {
+    padding: 14px 16px 18px;
+  }
+
+  .tf-orderStatus .tf-formHeader {
+    flex-direction: column;
+  }
+
+  .tf-orderStatus .tf-formActions {
+    flex-direction: column-reverse;
+  }
+
+  .tf-orderStatus .tf-formActions .tf-button {
+    width: 100%;
+  }
+}
+
+/* Buscador dentro del panel del listado (la barra superior la pone DashboardLayout). */
+.tf-orderStatusSearch {
+  margin: 0 20px 10px;
+}

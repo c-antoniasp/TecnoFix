@@ -166,6 +166,15 @@ describe("ORD-002 en el frontend", () => {
       screen.getByRole("button", { name: /registrar diagnóstico y presupuesto/i })
     );
 
+    // NF01: antes de enviar se pide confirmación con la orden y el total.
+    const dialog = screen.getByRole("alertdialog", { name: "¿Está seguro?" });
+    expect(dialog).toHaveTextContent("#1001");
+    expect(dialog).toHaveTextContent(money.format(40000));
+    expect(backend.calls.some(
+        (call) => call.method === "POST" && call.url.endsWith("/diagnosis")
+      )).toBe(false);
+    await user.click(within(dialog).getByRole("button", { name: "Sí, registrar" }));
+
     // Mensaje de éxito con el total devuelto por el backend.
     const success = await screen.findByRole("status");
     expect(success).toHaveTextContent(
@@ -224,8 +233,41 @@ describe("ORD-002 en el frontend", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Debe completar el campo Diagnóstico técnico"
     );
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(backend.calls.some(
         (call) => call.method === "POST" && call.url.endsWith("/diagnosis")
       )).toBe(false);
+  });
+
+  it("no registra el diagnóstico si se cancela la confirmación", async () => {
+    const user = userEvent.setup();
+    const backend = createBackend();
+    vi.stubGlobal("fetch", backend.fetchMock);
+
+    await loginAsTechnician();
+
+    const row = await screen.findByRole("row", { name: /#1001/i });
+    await user.click(within(row).getByRole("button", { name: /^abrir$/i }));
+    await waitFor(() => {
+      expect(within(row).getByText("En diagnóstico")).toBeInTheDocument();
+    });
+
+    await user.type(screen.getByLabelText(/diagnóstico técnico/i), "Cambio de batería.");
+    await user.type(screen.getByLabelText(/costo de mano de obra/i), "10000");
+    await user.type(screen.getByLabelText(/costo de repuestos/i), "20000");
+    await user.click(
+      screen.getByRole("button", { name: /registrar diagnóstico y presupuesto/i })
+    );
+
+    const dialog = screen.getByRole("alertdialog", { name: "¿Está seguro?" });
+    await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    // El formulario conserva lo escrito para poder corregirlo.
+    expect(screen.getByLabelText(/diagnóstico técnico/i)).toHaveValue("Cambio de batería.");
+    expect(backend.calls.some(
+        (call) => call.method === "POST" && call.url.endsWith("/diagnosis")
+      )).toBe(false);
+    expect(backend.orders[0].status).toBe("IN_DIAGNOSIS");
   });
 });

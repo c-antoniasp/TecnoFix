@@ -31,12 +31,42 @@ namespace TecnoFix.Services
             await validateClient(clientId);
             var orders = await _repairOrderRepository.findByClient(clientId);
 
-            return orders.Select(order => new ClientRepairOrderDTO(
-                RepairOrderSummaryDTO.fromOrder(order),
-                order.technicalDiagnosis is not null || order.status == OrderStatus.QUOTED || order.budgetApproved.HasValue
-                    ? new RepairOrderBudgetDTO(order.technicalDiagnosis, order.laborCost, order.partsCost, order.totalCost)
-                    : null,
-                order.canDecideBudget, order.availableForPickup, order.decisionDate)).ToList();
+            return orders.Select(toClientOrder).ToList();
+        }
+
+        public async Task<ClientRepairOrderTrackingDTO> getClientOrderTracking(int orderId, Guid clientId)
+        {
+            await validateClient(clientId);
+            var order = await _repairOrderRepository.findClientOrderTracking(orderId, clientId);
+
+            if (order is null)
+            {
+                if (await _repairOrderRepository.findById(orderId) is null)
+                    throw new BusinessException("La orden no existe.", 404);
+
+                throw new BusinessException("No tiene acceso a esta orden.", 403);
+            }
+
+            var history = order.logs
+                .OrderBy(log => log.loggedAt)
+                .ThenBy(log => log.loggedStatus)
+                .ThenBy(log => log.id)
+                .Select(log => new RepairOrderHistoryEntryDTO(
+                    log.id, log.loggedStatus.ToString(), DateTime.SpecifyKind(log.loggedAt, DateTimeKind.Utc)))
+                .ToList();
+
+            return new ClientRepairOrderTrackingDTO(toClientOrder(order), order.serialNumber, order.accessories, history);
+        }
+
+        private static ClientRepairOrderDTO toClientOrder(RepairOrder order)
+        {
+            var budget = order.technicalDiagnosis is not null || order.status == OrderStatus.QUOTED || order.budgetApproved.HasValue
+                ? new RepairOrderBudgetDTO(order.technicalDiagnosis, order.laborCost, order.partsCost, order.totalCost)
+                : null;
+
+            return new ClientRepairOrderDTO(
+                RepairOrderSummaryDTO.fromOrder(order), budget,
+                order.canDecideBudget, order.availableForPickup, order.decisionDate);
         }
 
         public async Task<BudgetDecisionResponseDTO> decideBudget(int orderId, Guid clientId, BudgetDecisionRequestDTO request)
@@ -135,6 +165,85 @@ namespace TecnoFix.Services
                 status = saved.status.ToString(),
                 receivedAt = saved.receivedAt,
                 message = $"Orden N° {saved.id} registrada exitosamente."
+            };
+        }
+
+        // Obtener órdenes para entrega
+        public async Task<List<DeliveryOrderResponseDTO>> getOrdersForDelivery()
+        {
+            var orders = await _repairOrderRepository.findAllWithEquipmentType();
+            var clientsById = await _repairOrderRepository.findUsersByIds(orders.Select(o => o.clientId));
+
+            return orders.Select(order =>
+            {
+                clientsById.TryGetValue(order.clientId, out var client);
+                return new DeliveryOrderResponseDTO
+                {
+                    orderId = order.id,
+                    orderNumber = order.id,
+                    clientName = client?.name ?? "Cliente no disponible",
+                    clientRut = client?.rut,
+                    equipmentType = order.equipmentType?.name ?? string.Empty,
+                    brandModel = order.brandModel,
+                    serialNumber = order.serialNumber,
+                    accessories = order.accessories,
+                    status = order.status.ToString(),
+                    totalCost = order.totalCost,
+                    receivedAt = order.receivedAt,
+                    deliveredAt = order.deliveredAt,
+                    pickupName = order.pickupName,
+                    deliveryNotes = order.deliveryNotes
+                };
+            }).ToList();
+        }
+
+        // Registrar entrega validando estado de la orden
+        public async Task<RegisterDeliveryResponseDTO> registerDelivery(
+            int orderId, RegisterDeliveryRequestDTO request, Guid responsibleUserId)
+        {
+            var order = await _repairOrderRepository.findById(orderId);
+            if (order is null)
+                throw new BusinessException("La orden de reparación no existe", 404);
+
+            if (order.status != OrderStatus.READY_FOR_PICKUP && order.status != OrderStatus.REJECTED)
+                throw new BusinessException("El equipo aún no está listo para retiro");
+
+            if (request is null || string.IsNullOrWhiteSpace(request.pickupName))
+                throw new BusinessException("Debe completar el campo Nombre de quien retira el equipo");
+
+            var deliveredAt = DateTime.UtcNow;
+            var pickupName = request.pickupName.Trim();
+            var deliveryNotes = emptyToNull(request.deliveryNotes);
+
+            order.status = OrderStatus.DELIVERED;
+            order.pickupName = pickupName;
+            order.deliveryNotes = deliveryNotes;
+            order.deliveredAt = deliveredAt;
+
+            var logComment = deliveryNotes is null
+                ? $"Equipo entregado a {pickupName}"
+                : $"Equipo entregado a {pickupName}. Observaciones: {deliveryNotes}";
+
+            _repairOrderRepository.addOrderLog(new OrderLog
+            {
+                id = Guid.NewGuid(),
+                orderId = order.id,
+                responsibleUserId = responsibleUserId,
+                loggedStatus = OrderStatus.DELIVERED,
+                comment = logComment,
+                loggedAt = deliveredAt
+            });
+
+            await _repairOrderRepository.saveChanges();
+
+            return new RegisterDeliveryResponseDTO
+            {
+                orderNumber = order.id,
+                status = order.status.ToString(),
+                pickupName = pickupName,
+                deliveryNotes = deliveryNotes,
+                deliveredAt = deliveredAt,
+                message = $"Entrega de la orden N° {order.id} registrada exitosamente. Estado: «Entregada»."
             };
         }
 

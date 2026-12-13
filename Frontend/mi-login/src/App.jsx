@@ -8,8 +8,12 @@ import TecnoFixEquipmentTypes from "./components/TecnoFixEquipmentTypes";
 import TecnoFixRegisterOrder from "./components/TecnoFixRegisterOrder";
 import TecnoFixDiagnosisPage from "./components/TecnoFixDiagnosisPage";
 import TecnoFixClientOrders from "./components/TecnoFixClientOrders";
+import TecnoFixStatistics from "./components/TecnoFixStatistics";
+import TecnoFixDeliveryPage from "./components/TecnoFixDeliveryPage";
+import TecnoFixOrderStatusPage from "./components/TecnoFixOrderStatusPage";
 import { logout as apiLogout } from "./Api/auth";
 import { ApiError } from "./Api/client";
+import { decideBudget, getClientOrderTracking, getClientOrders } from "./Api/repairOrders";
 import { registerTechnician } from "./Api/technician";
 
 const ROLE_LABELS = {
@@ -38,6 +42,9 @@ function App() {
     else if (section === "Tipos de equipo") setView("equipmentTypes");
     else if (section === "Órdenes") setView(user?.role === "CLIENT" ? "clientOrders" : "registerOrder");
     else if (section === "Diagnóstico") setView("diagnosis");
+    else if (section === "Estadísticas") setView("statistics");
+    else if (section === "Entregas") setView("deliveries");
+    else if (section === "Estado de órdenes") setView("orderStatus");
     else setView("dashboard");
   };
 
@@ -170,6 +177,18 @@ function App() {
     );
   }
 
+  // Estadísticas de órdenes (ADM-002): solo administradores.
+  if (view === "statistics" && user.role === "ADMIN") {
+    return (
+      <TecnoFixStatistics
+        userName={user.name}
+        onNavigate={handleNavigate}
+        onLogout={handleLogout}
+        onSessionExpired={handleSessionExpired}
+      />
+    );
+  }
+
   if (view === "clientOrders" && user.role === "CLIENT") {
     return (
       <TecnoFixClientOrders
@@ -177,6 +196,34 @@ function App() {
         onNavigate={handleNavigate}
         onLogout={handleLogout}
         onSessionExpired={handleSessionExpired}
+        onLoadOrders={getClientOrders}
+        onLoadTracking={getClientOrderTracking}
+        onDecideBudget={decideBudget}
+      />
+    );
+  }
+
+  // Actualizar estado de la orden (ORD-004): solo técnicos.
+  if (view === "orderStatus" && user.role === "TECHNICIAN") {
+    return (
+      <TecnoFixOrderStatusPage
+        userName={user.name}
+        onNavigate={handleNavigate}
+        onLogout={handleLogout}
+        onSessionExpired={(message) => handleRequireLogin(message, "error")}
+      />
+    );
+  }
+
+  // Entrega de equipos (ORD-006): técnicos y administradores.
+  if (view === "deliveries" && (user.role === "ADMIN" || user.role === "TECHNICIAN")) {
+    return (
+      <TecnoFixDeliveryPage
+        userName={user.name}
+        role={role}
+        onNavigate={handleNavigate}
+        onLogout={handleLogout}
+        onSessionExpired={(message) => handleRequireLogin(message, "error")}
       />
     );
   }

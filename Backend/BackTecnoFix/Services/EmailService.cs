@@ -38,7 +38,7 @@ public class EmailService : IEmailService
     /// Envía un correo electrónico mediante Brevo, o lo registra en el log si Brevo no está configurado.
     /// </summary>
     /// <exception cref="InvalidOperationException">Si Brevo rechaza el envío o no responde a tiempo.</exception>
-    public async Task SendEmailAsync(string to, string subject, string body, string? htmlBody = null)
+    public async Task SendEmailAsync(string to, string subject, string body, string? htmlBody = null, EmailAttachment? attachment = null)
     {
         var apiKey = _configuration["Brevo:ApiKey"];
         // El remitente debe estar verificado en Brevo (Senders, Domains & Dedicated IPs → Senders).
@@ -51,6 +51,10 @@ public class EmailService : IEmailService
             _logger.LogInformation("Para: {To}", to);
             _logger.LogInformation("Asunto: {Subject}", subject);
             _logger.LogInformation("Contenido:\n{Body}", body);
+            if (attachment is not null)
+            {
+                _logger.LogInformation("Adjunto: {FileName} ({Bytes} bytes)", attachment.fileName, attachment.content.Length);
+            }
             _logger.LogInformation("=======================================================");
             return;
         }
@@ -69,7 +73,11 @@ public class EmailService : IEmailService
                 to = new[] { new { email = to } },
                 subject,
                 textContent = body,
-                htmlContent = htmlBody
+                htmlContent = htmlBody,
+                // Brevo recibe los adjuntos codificados en base64.
+                attachment = attachment is null
+                    ? null
+                    : new[] { new { name = attachment.fileName, content = Convert.ToBase64String(attachment.content) } }
             }, options: SkipNullsOptions)
         };
         request.Headers.Add("api-key", apiKey);

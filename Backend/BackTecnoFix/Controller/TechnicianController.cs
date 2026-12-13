@@ -13,10 +13,12 @@ namespace TecnoFix.Controller
     public class TechnicianController : ControllerBase
     {
         private readonly ITechnicianService _technicianService;
+        private readonly IOrderStatusService _orderStatusService;
 
-        public TechnicianController(ITechnicianService technicianService)
+        public TechnicianController(ITechnicianService technicianService, IOrderStatusService orderStatusService)
         {
             _technicianService = technicianService;
+            _orderStatusService = orderStatusService;
         }
 
         // USU-003: solo Administrador.
@@ -132,6 +134,70 @@ namespace TecnoFix.Controller
                 {
                     message = "Ocurrió un error interno en el servidor."
                 });
+            }
+        }
+
+        // ORD-004: listado de todas las órdenes con sus transiciones válidas.
+        [HttpGet("orders")]
+        [Authorize(Roles = "TECHNICIAN")]
+        public async Task<IActionResult> getOrdersStatus()
+        {
+            try
+            {
+                return Ok(await _orderStatusService.getOrders());
+            }
+            catch (BusinessException ex)
+            {
+                return StatusCode(ex.statusCode, new { message = ex.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Ocurrió un error interno en el servidor." });
+            }
+        }
+
+        // ORD-004: bitácora de una orden (más reciente primero).
+        [HttpGet("orders/{orderId:int}/logs")]
+        [Authorize(Roles = "TECHNICIAN")]
+        public async Task<IActionResult> getOrderLogs(int orderId)
+        {
+            try
+            {
+                return Ok(await _orderStatusService.getOrderLogs(orderId));
+            }
+            catch (BusinessException ex)
+            {
+                return StatusCode(ex.statusCode, new { message = ex.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Ocurrió un error interno en el servidor." });
+            }
+        }
+
+        // ORD-004: avanzar el estado respetando las transiciones válidas.
+        [HttpPatch("orders/{orderId:int}/status")]
+        [Authorize(Roles = "TECHNICIAN")]
+        public async Task<IActionResult> updateOrderStatus(
+            int orderId,
+            [FromBody] UpdateOrderStatusRequestDTO request)
+        {
+            Guid? technicianUserId = getAuthenticatedUserId();
+
+            if (technicianUserId is null)
+                return Unauthorized(new { message = "Debe iniciar sesión nuevamente." });
+
+            try
+            {
+                return Ok(await _orderStatusService.updateStatus(orderId, request, technicianUserId.Value));
+            }
+            catch (BusinessException ex)
+            {
+                return StatusCode(ex.statusCode, new { message = ex.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { message = "Ocurrió un error interno en el servidor." });
             }
         }
 

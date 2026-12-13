@@ -33,7 +33,9 @@ builder.Services.AddCors(options =>
         policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod()
-              .AllowCredentials()));
+              .AllowCredentials()
+              // Permite al frontend leer el nombre del PDF exportado (ADM-002).
+              .WithExposedHeaders("Content-Disposition")));
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -98,6 +100,19 @@ builder.Services.AddScoped<IEquipmentTypeService, EquipmentTypeService>();
 // Órdenes de reparación (ORD-001).
 builder.Services.AddScoped<IRepairOrderRepository, RepairOrderRepository>();
 builder.Services.AddScoped<IRepairOrderService, RepairOrderService>();
+
+// Estadísticas de órdenes y su exportación a PDF (ADM-002).
+// QuestPDF es gratuito con licencia Community para proyectos como este.
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+builder.Services.AddScoped<IStatisticsRepository, StatisticsRepository>();
+builder.Services.AddScoped<IStatisticsService, StatisticsService>();
+builder.Services.AddScoped<IStatisticsPdfService, StatisticsPdfService>();
+
+// ORD-004: actualizar estado y notificar al cliente cuando el equipo
+// queda listo para retiro.
+builder.Services.AddScoped<IOrderStatusService, OrderStatusService>();
+builder.Services.AddScoped<IOrderNotificationService, OrderNotificationService>();
+builder.Services.AddSingleton<IOrderLogPdfGenerator, OrderLogPdfGenerator>();
 
 var app = builder.Build();
 

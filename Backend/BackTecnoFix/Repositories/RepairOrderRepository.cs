@@ -40,6 +40,7 @@ namespace TecnoFix.Repositories
         public async Task<RepairOrder?> findById(int orderId)
         {
             return await _dbContext.repairOrders
+                .Include(o => o.equipmentType)
                 .FirstOrDefaultAsync(o => o.id == orderId);
         }
 
@@ -52,6 +53,15 @@ namespace TecnoFix.Repositories
                 .OrderByDescending(o => o.receivedAt)
                 .ThenByDescending(o => o.id)
                 .ToListAsync();
+        }
+
+        public Task<RepairOrder?> findClientOrderTracking(int orderId, Guid clientId)
+        {
+            return _dbContext.repairOrders
+                .AsNoTracking()
+                .Include(order => order.equipmentType)
+                .Include(order => order.logs)
+                .SingleOrDefaultAsync(order => order.id == orderId && order.clientId == clientId);
         }
 
         public async Task<bool> trySaveBudgetDecision(RepairOrder order, bool approved, OrderLog decisionLog)
@@ -81,6 +91,36 @@ namespace TecnoFix.Repositories
                 .Include(o => o.equipmentType)
                 .Where(o => statuses.Contains(o.status))
                 .OrderBy(o => o.receivedAt)
+                .ToListAsync();
+        }
+
+        public async Task<List<RepairOrder>> findAllWithEquipmentType()
+        {
+            return await _dbContext.repairOrders
+                .AsNoTracking()
+                .Include(o => o.equipmentType)
+                .OrderByDescending(o => o.id)
+                .ToListAsync();
+        }
+
+        public async Task<Dictionary<Guid, User>> findUsersByIds(IEnumerable<Guid> userIds)
+        {
+            var ids = userIds.Distinct().ToList();
+            if (ids.Count == 0) return new Dictionary<Guid, User>();
+
+            return await _dbContext.users
+                .AsNoTracking()
+                .Where(u => ids.Contains(u.id))
+                .ToDictionaryAsync(u => u.id);
+        }
+
+        public async Task<List<OrderLog>> findLogsByOrderId(int orderId)
+        {
+            return await _dbContext.orderLogs
+                .AsNoTracking()
+                .Where(log => log.orderId == orderId)
+                .OrderByDescending(log => log.loggedAt)
+                .ThenByDescending(log => log.id)
                 .ToListAsync();
         }
 

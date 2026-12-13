@@ -55,6 +55,13 @@ export interface ClientRepairOrder {
   decisionDate: string | null;
 }
 
+export interface ClientRepairOrderTracking {
+  detail: ClientRepairOrder;
+  serialNumber: string | null;
+  accessories: string | null;
+  history: { id: string; status: RepairOrderStatus; loggedAt: string }[];
+}
+
 interface BudgetDecisionResponse {
   status: RepairOrderStatus;
   decisionDate: string;
@@ -66,12 +73,47 @@ export function getClientOrders(signal?: AbortSignal): Promise<ClientRepairOrder
   return apiFetch<ClientRepairOrder[]>("/repair-orders/mine", { signal });
 }
 
+export function getClientOrderTracking(orderId: number, signal?: AbortSignal): Promise<ClientRepairOrderTracking> {
+  return apiFetch<ClientRepairOrderTracking>(`/repair-orders/${orderId}/tracking`, { signal });
+}
+
 export function decideBudget(orderId: number, approved: boolean, signal?: AbortSignal): Promise<BudgetDecisionResponse> {
   return apiFetch<BudgetDecisionResponse>(`/repair-orders/${orderId}/budget-decision`, {
     method: "PUT",
     body: JSON.stringify({ approved }),
     signal,
   });
+}
+
+export interface DeliveryOrder {
+  orderId: number;
+  orderNumber: number;
+  clientName: string;
+  clientRut: string | null;
+  equipmentType: string;
+  brandModel: string;
+  serialNumber: string | null;
+  accessories: string | null;
+  status: string;
+  totalCost: number;
+  receivedAt: string;
+  deliveredAt: string | null;
+  pickupName: string | null;
+  deliveryNotes: string | null;
+}
+
+export interface RegisterDeliveryRequest {
+  pickupName: string;
+  deliveryNotes?: string;
+}
+
+export interface RegisterDeliveryResponse {
+  orderNumber: number;
+  status: string;
+  pickupName: string;
+  deliveryNotes: string | null;
+  deliveredAt: string;
+  message: string;
 }
 
 // Clientes que se pueden seleccionar al registrar una orden (ORD-001).
@@ -81,6 +123,21 @@ export function getOrderClients(): Promise<OrderClient[]> {
 
 export function registerRepairOrder(request: RegisterRepairOrderRequest): Promise<RegisterRepairOrderResponse> {
   return apiFetch<RegisterRepairOrderResponse>("/repair-orders", {
+    method: "POST",
+    body: JSON.stringify(request),
+  });
+}
+
+// Llamadas a la API para entregas de equipos
+export function getOrdersForDelivery(): Promise<DeliveryOrder[]> {
+  return apiFetch<DeliveryOrder[]>("/repair-orders/deliveries");
+}
+
+export function registerOrderDelivery(
+  orderId: number,
+  request: RegisterDeliveryRequest
+): Promise<RegisterDeliveryResponse> {
+  return apiFetch<RegisterDeliveryResponse>(`/repair-orders/${orderId}/delivery`, {
     method: "POST",
     body: JSON.stringify(request),
   });
