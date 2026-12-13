@@ -84,9 +84,12 @@ Cada cambio de estado queda registrado en una bitácora con fecha, hora y usuari
 | ORD-001 | Registro de órdenes de reparación (administrador y técnico) | ✅ | ✅ |
 | ORD-002 | Diagnóstico técnico y presupuesto (técnico) | ✅ | ✅ |
 | — | Consulta de órdenes y aprobación o rechazo del presupuesto (cliente) | ✅ | ✅ |
+| ORD-004 | Actualizar el estado de la reparación; al quedar lista para retiro se envía al cliente la bitácora en PDF (técnico) | ✅ | ✅ |
+| ORD-005 | Seguimiento de la orden con su historial de estados (cliente) | ✅ | ✅ |
+| ORD-006 | Registro de entrega del equipo (administrador y técnico) | ✅ | ✅ |
+| ADM-002 | Estadísticas de órdenes por rango de fechas con exportación a PDF (solo administrador) | ✅ | ✅ |
+| NF01 | Diálogo de confirmación «¿Está seguro?» único para todas las acciones | — | ✅ |
 | — | Panel por rol (administrador, técnico y cliente) | — | ✅ (secciones pendientes muestran «Próximamente») |
-
-Pendientes: actualización del estado de la reparación, registro de entrega, historial visible de la orden y estadísticas.
 
 ### Transiciones de estado implementadas
 
@@ -97,6 +100,8 @@ Pendientes: actualización del estado de la reparación, registro de entrega, hi
 | Registrar diagnóstico y presupuesto (ORD-002) | Técnico | `En diagnóstico` → `Presupuestada` |
 | Aprobar el presupuesto | Cliente | `Presupuestada` → `En reparación` |
 | Rechazar el presupuesto | Cliente | `Presupuestada` → `Rechazada` |
+| Marcar la reparación terminada (ORD-004) | Técnico | `En reparación` → `Lista para retiro` (avisa al cliente por correo) |
+| Registrar la entrega (ORD-006) | Administrador o técnico | `Lista para retiro` o `Rechazada` → `Entregada` |
 
 Cada transición agrega una entrada en la bitácora (`order_logs`).
 
@@ -110,6 +115,7 @@ Cada transición agrega una entrada en la bitácora (`order_logs`).
 - **Framework:** ASP.NET Core (.NET 10)
 - **ORM:** Entity Framework Core con Npgsql
 - **Autenticación:** JWT almacenado en cookie HttpOnly, contraseñas con BCrypt
+- **PDF:** QuestPDF (licencia Community) para las estadísticas y la bitácora de la orden
 - **Patrones:** MVC, Repository Pattern y arquitectura en capas
 - **Pruebas:** xUnit (proyecto `BackTecnoFix.Tests`)
 
@@ -201,10 +207,18 @@ Los directorios `bin/`, `obj/`, `dist/` y `node_modules/` se generan automática
 | `GET` | `/api/repair-orders/clients` | Lista los clientes para el formulario de orden | Administrador, técnico |
 | `POST` | `/api/repair-orders` | Registra una orden de reparación (ORD-001) | Administrador, técnico |
 | `GET` | `/api/repair-orders/mine` | Lista las órdenes del cliente con su presupuesto | Cliente |
+| `GET` | `/api/repair-orders/{orderId}/tracking` | Detalle e historial de estados de una orden propia (ORD-005) | Cliente |
 | `PUT` | `/api/repair-orders/{orderId}/budget-decision` | Aprueba o rechaza el presupuesto | Cliente |
+| `GET` | `/api/repair-orders/deliveries` | Lista las órdenes para entrega (ORD-006) | Administrador, técnico |
+| `POST` | `/api/repair-orders/{orderId}/delivery` | Registra la entrega del equipo | Administrador, técnico |
 | `GET` | `/api/technician/orders/diagnosis` | Lista las órdenes `Recibida` o `En diagnóstico` (ORD-002) | Técnico |
 | `PATCH` | `/api/technician/orders/{orderId}/diagnosis/start` | Abre la orden y la pasa a `En diagnóstico` | Técnico |
 | `POST` | `/api/technician/orders/{orderId}/diagnosis` | Registra el diagnóstico y el presupuesto | Técnico |
+| `GET` | `/api/technician/orders` | Lista las órdenes con sus transiciones permitidas (ORD-004) | Técnico |
+| `GET` | `/api/technician/orders/{orderId}/logs` | Bitácora de la orden, del evento más reciente al más antiguo | Técnico |
+| `PATCH` | `/api/technician/orders/{orderId}/status` | Cambia el estado con un comentario; a `Lista para retiro` envía el correo con la bitácora en PDF | Técnico |
+| `GET` | `/api/statistics/orders?startDate=&endDate=` | Estadísticas de las órdenes recibidas en el rango (ADM-002) | Administrador |
+| `GET` | `/api/statistics/orders/pdf?startDate=&endDate=` | Las mismas estadísticas en PDF | Administrador |
 
 Los errores responden con un JSON `{ "message": "..." }` con el texto definido en la ERS. En `Backend/BackTecnoFix/TecnoFixBack.http` hay ejemplos de cada petición.
 
@@ -303,7 +317,7 @@ Vite incluye `VITE_API_URL` al compilar, por lo que después de cambiarla hay qu
 | `ConnectionStrings__DefaultConnection` | Cadena de conexión de Neon en formato `Host=...;Database=...` |
 | `Jwt__Key` | Clave para firmar los JWT (mínimo 32 caracteres) |
 | `Cors__AllowedOrigins__0` | URL del frontend, sin `/` al final (ej. `https://tecno-fix-six.vercel.app`) |
-| `Brevo__ApiKey` | API key de [Brevo](https://www.brevo.com) para enviar las contraseñas temporales por correo |
+| `Brevo__ApiKey` | API key de [Brevo](https://www.brevo.com) para enviar por correo las contraseñas temporales y el aviso de «Lista para retiro» con la bitácora en PDF |
 | `Brevo__SenderEmail` | Correo remitente, verificado en Brevo (ej. `tecnofix.noreply@gmail.com`) |
 | `Brevo__SenderName` | Nombre del remitente (opcional; por defecto `TecnoFix`) |
 

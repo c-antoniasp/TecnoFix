@@ -94,6 +94,30 @@ public class OrderStatusServiceTests : IAsyncLifetime
         Assert.Equal(OrderStatus.READY_FOR_PICKUP, (await context.repairOrders.SingleAsync(o => o.id == order.id)).status);
     }
 
+    [Fact]
+    public async Task keepsTheStatusChangeWhenThePdfCannotBeGenerated()
+    {
+        var order = await createOrderWithStatus(OrderStatus.IN_REPAIR);
+        var notifier = new OrderNotificationService(
+            new FailingPdfGenerator(), email, NullLogger<OrderNotificationService>.Instance);
+        var failingService = new OrderStatusService(new RepairOrderRepository(context), notifier);
+
+        var response = await failingService.updateStatus(
+            order.id,
+            new UpdateOrderStatusRequestDTO { status = "READY_FOR_PICKUP", comment = "Listo" },
+            technician.id);
+
+        Assert.False(response.clientNotified);
+        Assert.Empty(email.sent);
+        Assert.Equal(OrderStatus.READY_FOR_PICKUP, (await context.repairOrders.SingleAsync(o => o.id == order.id)).status);
+    }
+
+    private sealed class FailingPdfGenerator : IOrderLogPdfGenerator
+    {
+        public byte[] generate(RepairOrder order, User client, IReadOnlyList<OrderLog> logs, IReadOnlyDictionary<Guid, string> responsibleNames)
+            => throw new DllNotFoundException("libQuestPdfSkia");
+    }
+
     // Entregar (ORD-006), diagnosticar (ORD-002) y decidir el presupuesto tienen su propio flujo.
     [Theory]
     [InlineData(OrderStatus.READY_FOR_PICKUP, "DELIVERED")]
