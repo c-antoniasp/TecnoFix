@@ -30,14 +30,16 @@ namespace TecnoFix.Services
             IReadOnlyList<OrderLog> logs,
             IReadOnlyDictionary<Guid, string> responsibleNames)
         {
-            byte[] pdf = _pdfGenerator.generate(order, client, logs, responsibleNames);
-
             string pdfFileName = $"bitacora-orden-{order.id}.pdf";
             string subject = $"TecnoFix - Orden #{order.id} lista para retiro";
             string body = buildBody(order, client);
 
+            // El estado ya se guardó: ni un fallo del PDF ni uno del correo deben
+            // convertir la respuesta en un error 500.
             try
             {
+                byte[] pdf = _pdfGenerator.generate(order, client, logs, responsibleNames);
+
                 await _emailService.SendEmailAsync(
                     client.email, subject, body, attachment: new EmailAttachment(pdfFileName, pdf));
 
@@ -49,7 +51,7 @@ namespace TecnoFix.Services
                     pdfFileName = pdfFileName
                 };
             }
-            catch (InvalidOperationException exception)
+            catch (Exception exception)
             {
                 _logger.LogError(exception, "No se pudo enviar el correo de retiro de la orden {OrderId}", order.id);
 
