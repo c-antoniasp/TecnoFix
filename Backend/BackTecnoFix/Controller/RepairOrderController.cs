@@ -21,6 +21,7 @@ namespace TecnoFix.Controller
         }
 
         // Listado de clientes para el campo «Cliente» del formulario.
+        [Authorize(Roles = "ADMIN,TECHNICIAN")]
         [HttpGet("clients")]
         public async Task<IActionResult> getClients()
         {
@@ -34,6 +35,7 @@ namespace TecnoFix.Controller
             }
         }
 
+        [Authorize(Roles = "ADMIN,TECHNICIAN")]
         [HttpPost]
         public async Task<IActionResult> registerOrder([FromBody] RegisterRepairOrderRequestDTO request)
         {
@@ -58,6 +60,7 @@ namespace TecnoFix.Controller
         }
 
         // Listar órdenes para entrega
+        [Authorize(Roles = "ADMIN,TECHNICIAN")]
         [HttpGet("deliveries")]
         public async Task<IActionResult> getOrdersForDelivery()
         {
@@ -72,6 +75,7 @@ namespace TecnoFix.Controller
         }
 
         // Registrar entrega de equipo
+        [Authorize(Roles = "ADMIN,TECHNICIAN")]
         [HttpPost("{orderId:int}/delivery")]
         public async Task<IActionResult> registerDelivery(int orderId, [FromBody] RegisterDeliveryRequestDTO request)
         {
