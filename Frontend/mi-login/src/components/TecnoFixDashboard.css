@@ -249,6 +249,12 @@ body { margin: 0; background: #E2E8F0; }
   .tf-clientOrderFacts div { padding-bottom: 8px; border-bottom: 1px solid var(--tf-line); }
   .tf-clientOrderFacts dt { color: var(--tf-muted); font-size: 12px; }
   .tf-clientOrderFacts dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+  .tf-clientOrderHistory { margin: 0; padding: 0; list-style: none; }
+  .tf-clientOrderHistory li {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--tf-line);
+  }
+  .tf-clientOrderHistory time { color: var(--tf-muted); font-size: 12px; }
 
   .tf-alert { border-radius: 12px; padding: 11px 14px; margin-bottom: 12px; font-size: 13px; font-weight: 600; line-height: 1.5; }
   .tf-alertError { color: #F56558; background: #FEE2E2; }

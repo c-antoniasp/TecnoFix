@@ -10,6 +10,7 @@ import TecnoFixDiagnosisPage from "./components/TecnoFixDiagnosisPage";
 import TecnoFixClientOrders from "./components/TecnoFixClientOrders";
 import { logout as apiLogout } from "./Api/auth";
 import { ApiError } from "./Api/client";
+import { decideBudget, getClientOrderTracking, getClientOrders } from "./Api/repairOrders";
 import { registerTechnician } from "./Api/technician";
 
 const ROLE_LABELS = {
@@ -177,6 +178,9 @@ function App() {
         onNavigate={handleNavigate}
         onLogout={handleLogout}
         onSessionExpired={handleSessionExpired}
+        onLoadOrders={getClientOrders}
+        onLoadTracking={getClientOrderTracking}
+        onDecideBudget={decideBudget}
       />
     );
   }

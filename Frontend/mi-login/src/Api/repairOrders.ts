@@ -55,6 +55,13 @@ export interface ClientRepairOrder {
   decisionDate: string | null;
 }
 
+export interface ClientRepairOrderTracking {
+  detail: ClientRepairOrder;
+  serialNumber: string | null;
+  accessories: string | null;
+  history: { id: string; status: RepairOrderStatus; loggedAt: string }[];
+}
+
 interface BudgetDecisionResponse {
   status: RepairOrderStatus;
   decisionDate: string;
@@ -64,6 +71,10 @@ interface BudgetDecisionResponse {
 
 export function getClientOrders(signal?: AbortSignal): Promise<ClientRepairOrder[]> {
   return apiFetch<ClientRepairOrder[]>("/repair-orders/mine", { signal });
+}
+
+export function getClientOrderTracking(orderId: number, signal?: AbortSignal): Promise<ClientRepairOrderTracking> {
+  return apiFetch<ClientRepairOrderTracking>(`/repair-orders/${orderId}/tracking`, { signal });
 }
 
 export function decideBudget(orderId: number, approved: boolean, signal?: AbortSignal): Promise<BudgetDecisionResponse> {

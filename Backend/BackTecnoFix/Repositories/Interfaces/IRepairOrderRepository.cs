@@ -11,6 +11,7 @@ namespace TecnoFix.Repositories
 
         Task<RepairOrder?> findById(int orderId);
         Task<List<RepairOrder>> findByClient(Guid clientId);
+        Task<RepairOrder?> findClientOrderTracking(int orderId, Guid clientId);
         Task<bool> trySaveBudgetDecision(RepairOrder order, bool approved, OrderLog decisionLog);
 
         Task<List<RepairOrder>> findByStatuses(params OrderStatus[] statuses);
