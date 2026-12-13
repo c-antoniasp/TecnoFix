@@ -47,7 +47,9 @@ interface DashboardLayoutProps {
 export const DashboardLayout: FC<DashboardLayoutProps> = ({ children, active, role, userName, onNavigate, onLogout, navigationDisabled = false, className }) => {
   const navItems = role === "Cliente"
     ? ["Resumen", "Órdenes"]
-    : role === "Administrador" ? ["Resumen", "Órdenes", "Estadísticas", "Técnicos", "Tipos de equipo"] : ["Resumen", "Órdenes", "Diagnóstico", "Mis tareas"];
+    : role === "Administrador"
+      ? ["Resumen", "Órdenes", "Entregas", "Estadísticas", "Técnicos", "Tipos de equipo"]
+      : ["Resumen", "Órdenes", "Diagnóstico", "Entregas", "Mis tareas"];
 
   return (
     <div className={className ? `tf-dashboard ${className}` : "tf-dashboard"}>
@@ -72,7 +74,7 @@ export const DashboardLayout: FC<DashboardLayoutProps> = ({ children, active, ro
                 onClick={() => onNavigate?.(item)}
                 disabled={navigationDisabled}
               >
-                <span className="tf-navIcon">{item === "Resumen" ? "▣" : item === "Órdenes" ? "▤" : item === "Técnicos" ? "⚒" : item === "Tipos de equipo" ? "▦" : item === "Diagnóstico" ? "✚" : "◷"}</span>
+                <span className="tf-navIcon">{item === "Resumen" ? "▣" : item === "Órdenes" ? "▤" : item === "Entregas" ? "◈" : item === "Técnicos" ? "⚒" : item === "Tipos de equipo" ? "▦" : item === "Diagnóstico" ? "✚" : "◷"}</span>
                 {item}
               </button>
             ))}

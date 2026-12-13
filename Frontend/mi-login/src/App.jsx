@@ -9,6 +9,7 @@ import TecnoFixRegisterOrder from "./components/TecnoFixRegisterOrder";
 import TecnoFixDiagnosisPage from "./components/TecnoFixDiagnosisPage";
 import TecnoFixClientOrders from "./components/TecnoFixClientOrders";
 import TecnoFixStatistics from "./components/TecnoFixStatistics";
+import TecnoFixDeliveryPage from "./components/TecnoFixDeliveryPage";
 import { logout as apiLogout } from "./Api/auth";
 import { ApiError } from "./Api/client";
 import { decideBudget, getClientOrderTracking, getClientOrders } from "./Api/repairOrders";
@@ -41,6 +42,7 @@ function App() {
     else if (section === "Órdenes") setView(user?.role === "CLIENT" ? "clientOrders" : "registerOrder");
     else if (section === "Diagnóstico") setView("diagnosis");
     else if (section === "Estadísticas") setView("statistics");
+    else if (section === "Entregas") setView("deliveries");
     else setView("dashboard");
   };
 
@@ -195,6 +197,19 @@ function App() {
         onLoadOrders={getClientOrders}
         onLoadTracking={getClientOrderTracking}
         onDecideBudget={decideBudget}
+      />
+    );
+  }
+
+  // Entrega de equipos (ORD-006): técnicos y administradores.
+  if (view === "deliveries" && (user.role === "ADMIN" || user.role === "TECHNICIAN")) {
+    return (
+      <TecnoFixDeliveryPage
+        userName={user.name}
+        role={role}
+        onNavigate={handleNavigate}
+        onLogout={handleLogout}
+        onSessionExpired={(message) => handleRequireLogin(message, "error")}
       />
     );
   }
