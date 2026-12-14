@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 
 const API = "http://localhost:5032";
@@ -75,7 +75,8 @@ function createBackend({ statisticsStatus = 200, statisticsBody = statistics } =
 }
 
 // Inicia sesión como administrador con el formulario real y entra a «Estadísticas».
-async function loginAsAdmin() {
+// La pantalla consulta el mes actual al abrirse; se espera a que esa consulta termine.
+async function loginAsAdmin({ waitForInitialQuery = true } = {}) {
   const { container } = render(<App />);
 
   fireEvent.change(screen.getByLabelText(/correo electrónico/i), {
@@ -89,7 +90,12 @@ async function loginAsAdmin() {
 
   fireEvent.click(await screen.findByRole("button", { name: /estadísticas/i }));
   await screen.findByRole("heading", { name: "Estadísticas de órdenes" });
+  if (waitForInitialQuery) {
+    await waitFor(() => expect(screen.getByRole("button", { name: "Consultar" })).toBeEnabled());
+  }
 }
+
+const statisticsCalls = (calls) => calls.filter((call) => call.url.includes("/statistics/orders?"));
 
 function fillRange(start, end) {
   fireEvent.change(screen.getByLabelText("Fecha de inicio"), { target: { value: start } });
@@ -97,12 +103,37 @@ function fillRange(start, end) {
 }
 
 describe("ADM-002 en el frontend", () => {
+  // Se fija «hoy» en el 15-11-2026 para que el rango inicial sea predecible.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 10, 15, 10, 0, 0));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("consulta el mes actual al abrir la pantalla", async () => {
+    const backend = createBackend();
+    vi.stubGlobal("fetch", backend.fetchMock);
+    await loginAsAdmin();
+
+    expect(screen.getByLabelText("Fecha de inicio")).toHaveValue("2026-11-01");
+    expect(screen.getByLabelText("Fecha de término")).toHaveValue("2026-11-15");
+    const calls = statisticsCalls(backend.calls);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe(`${API}/api/statistics/orders?startDate=2026-11-01&endDate=2026-11-15`);
+    expect(await screen.findByRole("region", { name: "Resultado de la consulta" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Exportar PDF" })).toBeEnabled();
+  });
+
   it("valida las fechas antes de consultar al backend", async () => {
     const user = userEvent.setup();
     const backend = createBackend();
     vi.stubGlobal("fetch", backend.fetchMock);
     await loginAsAdmin();
 
+    fillRange("", "");
     await user.click(screen.getByRole("button", { name: "Consultar" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Debe completar el campo Fecha de inicio");
 
@@ -116,7 +147,8 @@ describe("ADM-002 en el frontend", () => {
       "La fecha de inicio no puede ser posterior a la fecha de término"
     );
 
-    expect(backend.calls.some((call) => call.url.includes("/statistics/"))).toBe(false);
+    // Solo la consulta automática del mes actual llegó al backend.
+    expect(statisticsCalls(backend.calls)).toHaveLength(1);
   });
 
   it("muestra el resultado de la consulta y exporta el PDF", async () => {
@@ -129,13 +161,13 @@ describe("ADM-002 en el frontend", () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
 
     await loginAsAdmin();
-    expect(screen.getByRole("button", { name: "Exportar PDF" })).toBeDisabled();
 
     fillRange("2026-11-01", "2026-11-30");
     await user.click(screen.getByRole("button", { name: "Consultar" }));
+    await waitFor(() => expect(statisticsCalls(backend.calls)).toHaveLength(2));
 
     const result = await screen.findByRole("region", { name: "Resultado de la consulta" });
-    const queryCall = backend.calls.find((call) => call.url.includes("/statistics/orders?"));
+    const queryCall = statisticsCalls(backend.calls).at(-1);
     expect(queryCall.url).toBe(`${API}/api/statistics/orders?startDate=2026-11-01&endDate=2026-11-30`);
     expect(queryCall.credentials).toBe("include");
 
@@ -176,13 +208,10 @@ describe("ADM-002 en el frontend", () => {
   });
 
   it("vuelve al login si la sesión expiró", async () => {
-    const user = userEvent.setup();
     const backend = createBackend({ statisticsStatus: 401, statisticsBody: { message: "Debe iniciar sesión para realizar esta acción." } });
     vi.stubGlobal("fetch", backend.fetchMock);
-    await loginAsAdmin();
-
-    fillRange("2026-11-01", "2026-11-30");
-    await user.click(screen.getByRole("button", { name: "Consultar" }));
+    // La consulta automática del mes actual ya detecta la sesión vencida.
+    await loginAsAdmin({ waitForInitialQuery: false });
 
     expect(await screen.findByText("Su sesión expiró. Inicie sesión nuevamente.")).toBeInTheDocument();
     expect(screen.getByLabelText(/correo electrónico/i)).toBeInTheDocument();
