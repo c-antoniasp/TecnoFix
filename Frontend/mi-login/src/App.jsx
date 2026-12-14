@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react";
 import TecnoFixLogin from "./components/TecnoFixLogin";
-import TecnoFixDashboard from "./components/TecnoFixDashboard";
 import TecnoFixProfile from "./components/TecnoFixProfile";
 import { TecnoFixRegister } from "./components/TecnoFixRegister";
 import TecnoFixRegisterTechnician from "./components/TecnoFixRegisterTechnician";
@@ -22,13 +21,27 @@ const ROLE_LABELS = {
   CLIENT: "Cliente",
 };
 
+// Pantalla con la que parte cada rol al iniciar sesión (y a la que lleva «Inicio»).
+const HOME_VIEWS = {
+  ADMIN: "statistics",
+  TECHNICIAN: "registerOrder",
+  CLIENT: "clientOrders",
+};
+
+// Vistas que puede abrir cada rol, además de «Mis datos» (profile).
+const ROLE_VIEWS = {
+  ADMIN: ["registerOrder", "deliveries", "statistics", "registerTechnician", "equipmentTypes", "profile"],
+  TECHNICIAN: ["registerOrder", "diagnosis", "orderStatus", "deliveries", "profile"],
+  CLIENT: ["clientOrders", "profile"],
+};
+
 function App() {
   // El token ya no se guarda en localStorage: vive en una cookie HttpOnly
   // que pone el backend, así que aquí solo recordamos los datos del usuario
   // mientras dura la pestaña (igual que en el proyecto de la Ayudantía).
   const [user, setUser] = useState(null);
   const [authView, setAuthView] = useState("login"); // "login" | "register"
-  const [view, setView] = useState("dashboard");
+  const [view, setView] = useState("home");
   const [loginNotice, setLoginNotice] = useState(null);
   const [techRegError, setTechRegError] = useState(null);
   const [techRegSuccess, setTechRegSuccess] = useState(null);
@@ -45,7 +58,7 @@ function App() {
     else if (section === "Estadísticas") setView("statistics");
     else if (section === "Entregas") setView("deliveries");
     else if (section === "Estado de órdenes") setView("orderStatus");
-    else setView("dashboard");
+    else setView("home");
   };
 
   const handleLogout = async () => {
@@ -56,7 +69,7 @@ function App() {
     }
     setUser(null);
     setAuthView("login");
-    setView("dashboard");
+    setView("home");
     setLoginNotice(null);
   };
 
@@ -65,7 +78,7 @@ function App() {
     setLoginNotice({ message, type });
     setUser(null);
     setAuthView("login");
-    setView("dashboard");
+    setView("home");
   }, []);
 
   const handleSessionExpired = useCallback((message) => {
@@ -116,7 +129,7 @@ function App() {
       setTechRegSuccess(data.message);
       setTechRegError(null);
       // Muestra el mensaje de éxito y vuelve al panel.
-      setTimeout(() => handleNavigate("Resumen"), 1500);
+      setTimeout(() => handleNavigate("Inicio"), 1500);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         handleRequireLogin("Su sesión expiró. Inicie sesión nuevamente.", "error");
@@ -128,19 +141,21 @@ function App() {
   };
 
   const role = ROLE_LABELS[user.role];
+  // «home» es la pantalla de inicio del rol; una vista que el rol no tiene también lleva ahí.
+  const currentView = view !== "home" && ROLE_VIEWS[user.role].includes(view) ? view : HOME_VIEWS[user.role];
 
-  if (view === "registerTechnician" && user.role === "ADMIN") {
+  if (currentView === "registerTechnician" && user.role === "ADMIN") {
     return (
       <TecnoFixRegisterTechnician
         onSubmit={handleRegisterTechnician}
         error={techRegError}
         successMessage={techRegSuccess}
-        onBack={() => handleNavigate("Resumen")}
+        onBack={() => handleNavigate("Inicio")}
       />
     );
   }
 
-  if (view === "equipmentTypes" && user.role === "ADMIN") {
+  if (currentView === "equipmentTypes" && user.role === "ADMIN") {
     return (
       <TecnoFixEquipmentTypes
         userName={user.name}
@@ -153,7 +168,7 @@ function App() {
   }
 
   // Registro de órdenes (ORD-001): técnicos y administradores.
-  if (view === "registerOrder" && (user.role === "ADMIN" || user.role === "TECHNICIAN")) {
+  if (currentView === "registerOrder" && (user.role === "ADMIN" || user.role === "TECHNICIAN")) {
     return (
       <TecnoFixRegisterOrder
         userName={user.name}
@@ -166,7 +181,7 @@ function App() {
   }
 
   // Diagnóstico y presupuesto (ORD-002): solo técnicos.
-  if (view === "diagnosis" && user.role === "TECHNICIAN") {
+  if (currentView === "diagnosis" && user.role === "TECHNICIAN") {
     return (
       <TecnoFixDiagnosisPage
         userName={user.name}
@@ -178,7 +193,7 @@ function App() {
   }
 
   // Estadísticas de órdenes (ADM-002): solo administradores.
-  if (view === "statistics" && user.role === "ADMIN") {
+  if (currentView === "statistics" && user.role === "ADMIN") {
     return (
       <TecnoFixStatistics
         userName={user.name}
@@ -189,7 +204,7 @@ function App() {
     );
   }
 
-  if (view === "clientOrders" && user.role === "CLIENT") {
+  if (currentView === "clientOrders" && user.role === "CLIENT") {
     return (
       <TecnoFixClientOrders
         userName={user.name}
@@ -204,7 +219,7 @@ function App() {
   }
 
   // Actualizar estado de la orden (ORD-004): solo técnicos.
-  if (view === "orderStatus" && user.role === "TECHNICIAN") {
+  if (currentView === "orderStatus" && user.role === "TECHNICIAN") {
     return (
       <TecnoFixOrderStatusPage
         userName={user.name}
@@ -216,7 +231,7 @@ function App() {
   }
 
   // Entrega de equipos (ORD-006): técnicos y administradores.
-  if (view === "deliveries" && (user.role === "ADMIN" || user.role === "TECHNICIAN")) {
+  if (currentView === "deliveries" && (user.role === "ADMIN" || user.role === "TECHNICIAN")) {
     return (
       <TecnoFixDeliveryPage
         userName={user.name}
@@ -228,7 +243,8 @@ function App() {
     );
   }
 
-  const profile = view === "profile" ? (
+  // La única vista restante es «Mis datos», común a todos los roles.
+  return (
     <TecnoFixProfile
       user={user}
       role={role}
@@ -236,17 +252,6 @@ function App() {
       onLogout={handleLogout}
       onPasswordChanged={(message) => handleRequireLogin(message, "success")}
       onSessionExpired={(message) => handleRequireLogin(message, "error")}
-    />
-  ) : null;
-
-  if (profile) return profile;
-
-  return (
-    <TecnoFixDashboard
-      userName={user.name}
-      role={role}
-      onNavigate={handleNavigate}
-      onLogout={handleLogout}
     />
   );
 }

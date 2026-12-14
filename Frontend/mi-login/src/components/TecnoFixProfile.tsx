@@ -34,11 +34,11 @@ export default function TecnoFixProfile({ user, role, onNavigate, onLogout, onPa
           <button
             className="tf-button tf-profileBack"
             type="button"
-            onClick={() => onNavigate("Resumen")}
+            onClick={() => onNavigate("Inicio")}
             disabled={isSubmitting}
           >
             <ArrowLeft size={16} aria-hidden="true" />
-            Volver al panel
+            Volver al inicio
           </button>
         </header>
 

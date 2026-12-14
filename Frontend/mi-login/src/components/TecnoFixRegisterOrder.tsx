@@ -267,14 +267,6 @@ export default function TecnoFixRegisterOrder({ userName, role, onNavigate, onLo
           </fieldset>
 
           <div className="tf-orderActions">
-            <button
-              className="tf-button"
-              type="button"
-              onClick={() => onNavigate("Resumen")}
-              disabled={isSubmitting}
-            >
-              Volver
-            </button>
             <button className="tf-button tf-buttonPrimary" type="submit" disabled={isSubmitting || isLoadingOptions}>
               {isSubmitting ? "Registrando orden..." : "Registrar orden"}
             </button>

@@ -6,8 +6,7 @@ import TecnoFixGear from "./TecnoFixGear";
 
 /*
  * Estructura común de las pantallas con sesión iniciada (barra lateral + contenido).
- * El panel inicial muestra «Próximamente» hasta que existan las funcionalidades
- * de órdenes y estadísticas, para no mostrar datos ficticios.
+ * El menú muestra solo las secciones del ERS para cada rol (NF02).
  */
 
 export type DashboardRole = "Administrador" | "Técnico" | "Cliente";
@@ -46,10 +45,10 @@ interface DashboardLayoutProps {
 
 export const DashboardLayout: FC<DashboardLayoutProps> = ({ children, active, role, userName, onNavigate, onLogout, navigationDisabled = false, className }) => {
   const navItems = role === "Cliente"
-    ? ["Resumen", "Órdenes"]
+    ? ["Órdenes"]
     : role === "Administrador"
-      ? ["Resumen", "Órdenes", "Entregas", "Estadísticas", "Técnicos", "Tipos de equipo"]
-      : ["Resumen", "Órdenes", "Diagnóstico", "Estado de órdenes", "Entregas", "Mis tareas"];
+      ? ["Estadísticas", "Órdenes", "Entregas", "Técnicos", "Tipos de equipo"]
+      : ["Órdenes", "Diagnóstico", "Estado de órdenes", "Entregas"];
 
   return (
     <div className={className ? `tf-dashboard ${className}` : "tf-dashboard"}>
@@ -74,7 +73,7 @@ export const DashboardLayout: FC<DashboardLayoutProps> = ({ children, active, ro
                 onClick={() => onNavigate?.(item)}
                 disabled={navigationDisabled}
               >
-                <span className="tf-navIcon">{item === "Resumen" ? "▣" : item === "Órdenes" ? "▤" : item === "Entregas" ? "◈" : item === "Técnicos" ? "⚒" : item === "Tipos de equipo" ? "▦" : item === "Diagnóstico" ? "✚" : item === "Estado de órdenes" ? "⇄" : "◷"}</span>
+                <span className="tf-navIcon">{item === "Estadísticas" ? "▣" : item === "Órdenes" ? "▤" : item === "Entregas" ? "◈" : item === "Técnicos" ? "⚒" : item === "Tipos de equipo" ? "▦" : item === "Diagnóstico" ? "✚" : item === "Estado de órdenes" ? "⇄" : "◷"}</span>
                 {item}
               </button>
             ))}
@@ -112,22 +111,3 @@ export const DashboardLayout: FC<DashboardLayoutProps> = ({ children, active, ro
     </div>
   );
 };
-
-interface DashboardProps {
-  userName: string;
-  role: DashboardRole;
-  active?: string;
-  onNavigate?: (label: string) => void;
-  onLogout?: () => void;
-}
-
-const TecnoFixDashboard: FC<DashboardProps> = ({ userName, role, active = "Resumen", onNavigate, onLogout }) => (
-  <DashboardLayout active={active} role={role} userName={userName} onNavigate={onNavigate} onLogout={onLogout}>
-    <section className="tf-comingSoon" aria-labelledby="tf-comingSoon-title">
-      <h1 id="tf-comingSoon-title">Próximamente</h1>
-      <p>Esta sección estará disponible en una próxima versión.</p>
-    </section>
-  </DashboardLayout>
-);
-
-export default TecnoFixDashboard;
