@@ -116,7 +116,7 @@ const TecnoFixLogin: FC<TecnoFixLoginProps> = ({
                 borderRadius: 8,
                 fontSize: 14,
                 lineHeight: 1.5,
-                color: notice.type === "success" ? "#065F46" : "#991B1B",
+                color: notice.type === "success" ? "#065F46" : "#F56558", // Errores en el color de NF01
                 background: notice.type === "success" ? "#D1FAE5" : "#FEE2E2",
               }}
             >
@@ -201,7 +201,7 @@ const TecnoFixLogin: FC<TecnoFixLoginProps> = ({
               </div>
             </div>
             {error && (
-              <p style={{ color: "#ef4444", fontSize: 14, margin: "8px 0" }}>
+              <p style={{ color: "#F56558", fontSize: 14, margin: "8px 0" }}>
                   {error}
                     </p>
                     )}
