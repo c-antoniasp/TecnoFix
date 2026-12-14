@@ -83,7 +83,7 @@ Cada cambio de estado queda registrado en una bitácora con fecha, hora y usuari
 | ADM-001 | Catálogo de tipos de equipo: crear, editar, habilitar y deshabilitar (solo administrador) | ✅ | ✅ |
 | ORD-001 | Registro de órdenes de reparación (administrador y técnico) | ✅ | ✅ |
 | ORD-002 | Diagnóstico técnico y presupuesto (técnico) | ✅ | ✅ |
-| — | Consulta de órdenes y aprobación o rechazo del presupuesto (cliente) | ✅ | ✅ |
+| ORD-003 | Consulta de órdenes y aprobación o rechazo del presupuesto (cliente) | ✅ | ✅ |
 | ORD-004 | Actualizar el estado de la reparación; al quedar lista para retiro se envía al cliente la bitácora en PDF (técnico) | ✅ | ✅ |
 | ORD-005 | Seguimiento de la orden con su historial de estados (cliente) | ✅ | ✅ |
 | ORD-006 | Registro de entrega del equipo (administrador y técnico) | ✅ | ✅ |
