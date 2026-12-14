@@ -57,11 +57,6 @@
   line-height: 1.45;
 }
 
-.tf-diagnosis .tf-buttonPrimary:hover {
-  background: var(--tf-green-deep);
-  border-color: var(--tf-green-deep);
-}
-
 .tf-count {
   min-width: 30px;
   height: 30px;
@@ -287,10 +282,6 @@
   justify-content: flex-end;
   gap: 10px;
   flex-wrap: wrap;
-}
-
-.tf-formActions .tf-button {
-  min-height: 40px;
 }
 
 .tf-formEmpty {

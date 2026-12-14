@@ -140,6 +140,7 @@ const TecnoFixRegisterTechnician: FC<RegisterTechnicianProps> = ({ onSubmit, err
               <button 
                 type="button" 
                 onClick={onBack} 
+                className="tf-button"
                 style={styles.btnSecondary}
                 disabled={isSubmitting}
               >
@@ -148,11 +149,8 @@ const TecnoFixRegisterTechnician: FC<RegisterTechnicianProps> = ({ onSubmit, err
               <button 
                 type="submit" 
                 disabled={isSubmitting}
-                style={{
-                  ...styles.btnPrimary,
-                  opacity: isSubmitting ? 0.7 : 1,
-                  cursor: isSubmitting ? "not-allowed" : "pointer"
-                }}
+                className="tf-button tf-buttonPrimary"
+                style={styles.btnPrimary}
               >
                 {isSubmitting ? "Registrando técnico..." : "Registrar técnico"}
               </button>
@@ -241,28 +239,12 @@ const styles: { [key: string]: React.CSSProperties } = {
     boxSizing: "border-box",
     transition: "border-color .15s ease",
   },
+  // Solo ubicación: el aspecto viene de .tf-button (TecnoFixButtons.css).
   btnPrimary: {
     flex: 1,
-    padding: 14,
-    background: "#34D399",
-    color: "#0F172A",
-    border: "none",
-    borderRadius: 10,
-    fontSize: 15,
-    fontWeight: 700,
-    cursor: "pointer",
-    transition: "all 0.2s ease"
   },
   btnSecondary: {
     flex: 1,
-    padding: 14,
-    background: "#F1F5F9",
-    color: "#64748B",
-    border: "none",
-    borderRadius: 10,
-    fontSize: 15,
-    fontWeight: 700,
-    cursor: "pointer",
   }
 };
 

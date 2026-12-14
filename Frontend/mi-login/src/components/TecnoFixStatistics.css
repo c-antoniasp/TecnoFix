@@ -17,7 +17,6 @@
 .tf-statsField .tf-input[aria-invalid="true"] { border-color: #F56558; }
 .tf-statsLabel { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
 .tf-statsActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-.tf-statsActions .tf-button { min-height: 42px; }
 
 /* Ayuda en línea tipo tooltip (REQ NF03): aparece con el mouse o con el teclado. */
 .tf-statsHelp {

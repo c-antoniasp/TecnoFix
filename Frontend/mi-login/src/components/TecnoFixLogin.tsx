@@ -205,7 +205,7 @@ const TecnoFixLogin: FC<TecnoFixLoginProps> = ({
                   {error}
                     </p>
                     )}
-            <button type="submit" style={styles.btnPrimary} disabled={loading}>
+            <button type="submit" className="tf-button tf-buttonPrimary" style={styles.btnPrimary} disabled={loading}>
               {loading ? "Iniciando sesión..." : "Iniciar sesión"}
             </button>
           </form>
@@ -364,17 +364,9 @@ const styles: { [key: string]: React.CSSProperties } = {
     alignItems: "center",
     padding: 2,
   },
+  // Solo ubicación: el aspecto viene de .tf-button (TecnoFixButtons.css).
   btnPrimary: {
     width: "100%",
-    padding: 14,
-    background: "#34D399",
-    color: "#0F172A",
-    border: "none",
-    borderRadius: 10,
-    fontSize: 15,
-    fontWeight: 700,
-    fontFamily: "inherit",
-    cursor: "pointer",
     marginTop: 8,
   },
   signupLine: {

@@ -264,20 +264,7 @@ export const EquipmentTypeManagement: React.FC<EquipmentTypeManagementProps> = (
             onClick={handleOpenCreateModal}
             onMouseEnter={() => setActiveTooltip('btn-create')}
             onMouseLeave={() => setActiveTooltip(null)}
-            style={{
-              backgroundColor: '#065F46',
-              color: '#FFFFFF',
-              border: 'none',
-              borderRadius: '6px',
-              padding: '10px 18px',
-              fontSize: '14px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              transition: 'background-color 0.2s',
-            }}
+            className="tf-button tf-buttonPrimary"
           >
             <span>+</span> Registrar Tipo de Equipo
           </button>
@@ -696,34 +683,10 @@ export const EquipmentTypeManagement: React.FC<EquipmentTypeManagementProps> = (
 
               {/* Botones de acción */}
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                <button
-                  type="button"
-                  onClick={handleCloseFormModal}
-                  style={{
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid #CBD5E1',
-                    color: '#64748B',
-                    padding: '9px 16px',
-                    borderRadius: '6px',
-                    fontSize: '14px',
-                    cursor: 'pointer',
-                  }}
-                >
+                <button type="button" onClick={handleCloseFormModal} className="tf-button">
                   Cancelar
                 </button>
-                <button
-                  type="submit"
-                  style={{
-                    backgroundColor: '#065F46',
-                    color: '#FFFFFF',
-                    border: 'none',
-                    padding: '9px 18px',
-                    borderRadius: '6px',
-                    fontSize: '14px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
+                <button type="submit" className="tf-button tf-buttonPrimary">
                   {editingItem ? 'Guardar Cambios' : 'Registrar'}
                 </button>
               </div>
