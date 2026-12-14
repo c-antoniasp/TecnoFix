@@ -356,7 +356,7 @@ const TecnoFixDelivery: FC<TecnoFixDeliveryProps> = ({
                           <button
                             type="button"
                             className={`tf-button tf-buttonSmall ${
-                              isSelected ? "tf-buttonPrimary" : deliverable ? "tf-buttonGhost" : ""
+                              isSelected || deliverable ? "tf-buttonGhost" : ""
                             }`}
                             onClick={() => onSelectOrder(order)}
                             disabled={submitting}

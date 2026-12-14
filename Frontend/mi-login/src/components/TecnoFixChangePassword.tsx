@@ -125,11 +125,11 @@ export default function TecnoFixChangePassword({ onCancel, onPasswordChanged, on
           </div>
         ))}
         <div className="tf-passwordActions">
+          <button className="tf-button" type="button" onClick={onCancel}>Cancelar</button>
           <button className="tf-button tf-buttonPrimary" type="submit">
             <Check size={16} aria-hidden="true" />
             {isSubmitting ? "Guardando..." : "Guardar contraseña"}
           </button>
-          <button className="tf-button" type="button" onClick={onCancel}>Cancelar</button>
         </div>
       </fieldset>
       <ConfirmDialog

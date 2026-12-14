@@ -228,11 +228,11 @@ export default function TecnoFixClientOrders({
               )}
               {selected.canDecideBudget && (
                 <div className="tf-actions">
-                  <button className="tf-button tf-buttonPrimary" type="button" onClick={() => setDecision(true)} disabled={submitting || loading || Boolean(loadError)}>
-                    Aprobar presupuesto
-                  </button>
                   <button className="tf-button" type="button" onClick={() => setDecision(false)} disabled={submitting || loading || Boolean(loadError)}>
                     Rechazar presupuesto
+                  </button>
+                  <button className="tf-button tf-buttonPrimary" type="button" onClick={() => setDecision(true)} disabled={submitting || loading || Boolean(loadError)}>
+                    Aprobar presupuesto
                   </button>
                 </div>
               )}

@@ -181,9 +181,6 @@ export default function TecnoFixStatistics({ userName, onNavigate, onLogout, onS
           />
         </div>
         <div className="tf-statsActions">
-          <button className="tf-button tf-buttonPrimary" type="submit" disabled={busy} title="Consultar las estadísticas del rango">
-            {loading ? "Consultando…" : "Consultar"}
-          </button>
           <button
             className="tf-button"
             type="button"
@@ -192,6 +189,9 @@ export default function TecnoFixStatistics({ userName, onNavigate, onLogout, onS
             title="Descargar el resultado de la consulta en PDF"
           >
             {exporting ? "Exportando…" : "Exportar PDF"}
+          </button>
+          <button className="tf-button tf-buttonPrimary" type="submit" disabled={busy} title="Consultar las estadísticas del rango">
+            {loading ? "Consultando…" : "Consultar"}
           </button>
         </div>
       </form>

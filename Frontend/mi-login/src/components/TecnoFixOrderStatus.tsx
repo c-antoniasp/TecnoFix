@@ -212,7 +212,7 @@ const TecnoFixOrderStatus: FC<TecnoFixOrderStatusProps> = ({
           </p>
         </div>
         <button
-          className="tf-button tf-buttonPrimary"
+          className="tf-button"
           type="button"
           onClick={onRefresh}
           disabled={loadingOrders || submitting}
