@@ -122,6 +122,8 @@ Medidas comunes: forma de píldora (`border-radius: 999px`), 40 px de alto míni
 
 - Un botón de acción siempre usa `tf-button` y su variante. No se le escriben colores, bordes, radio, tamaño de letra ni padding en `style` ni en el CSS de la pantalla.
 - La pantalla solo decide dónde va el botón: ancho (`width: 100%`), reparto (`flex: 1`) u orden dentro de su contenedor.
+- En un grupo de botones, el secundario va primero y el principal al final, a la derecha: «Cancelar», luego «Guardar»; «Rechazar», luego «Aprobar»; «Exportar PDF», luego «Consultar». En pantallas angostas el grupo puede apilarse con el principal arriba (`flex-direction: column-reverse`).
+- Cada pantalla o diálogo tiene un solo botón principal: el que completa la tarea. Las acciones de apoyo, como «Actualizar» la lista, van sin variante, y la fila seleccionada de una tabla se marca con `tf-buttonGhost`, no con `tf-buttonPrimary`.
 - Las confirmaciones «¿Está seguro?» se hacen siempre con `ConfirmDialog`, nunca con `window.confirm` ni con un modal propio.
 - Quedan fuera de esta regla los controles que no son acciones: ítems del menú lateral y los botones de su pie («Mis datos», «Cerrar sesión», que se adaptan al fondo verde del menú en `TecnoFixDashboard.css`), filtros, enlaces de texto («Crear cuenta», «Iniciar sesión»), el ojo de mostrar contraseña y la ✕ para cerrar un modal.
 - Si se necesita una variante nueva, se agrega en `TecnoFixButtons.css` y en esta tabla en el mismo pull request.
