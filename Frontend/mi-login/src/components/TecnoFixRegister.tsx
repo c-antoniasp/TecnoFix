@@ -205,7 +205,7 @@ export const TecnoFixRegister: FC<TecnoFixRegisterProps> = ({
               </span>
             </div>
 
-            <button type="submit" disabled={loading} style={styles.btnPrimary}>
+            <button type="submit" disabled={loading} className="tf-button tf-buttonPrimary" style={styles.btnPrimary}>
               {loading ? "Registrando cliente..." : "Registrar cliente"}
             </button>
           </form>
@@ -364,17 +364,9 @@ const styles: { [key: string]: CSSProperties } = {
     fontSize: 14,
     flexShrink: 0,
   },
+  // Solo ubicación: el aspecto viene de .tf-button (TecnoFixButtons.css).
   btnPrimary: {
     width: "100%",
-    padding: 13,
-    background: "#34D399",
-    color: "#0F172A",
-    border: "none",
-    borderRadius: 9,
-    fontSize: 14.5,
-    fontWeight: 700,
-    fontFamily: "inherit",
-    cursor: "pointer",
   },
   loginLine: {
     textAlign: "center",

@@ -36,39 +36,8 @@
   gap: 10px;
 }
 
-.tf-confirmDialogButton {
-  min-height: 40px;
-  padding: 8px 18px;
-  border: 1px solid #CBD5E1;
-  border-radius: 999px;
-  background: #FFFFFF;
-  color: #0F172A;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.tf-confirmDialogButton:hover {
-  background: #F1F5F9;
-}
-
-.tf-confirmDialogButton.is-primary {
-  border-color: #065F46;
-  background: #065F46;
-  color: #FFFFFF;
-}
-
-.tf-confirmDialogButton.is-primary:hover {
-  border-color: #064E3B;
-  background: #064E3B;
-}
-
-.tf-confirmDialogButton:focus-visible {
-  outline: 2px solid #10B981;
-  outline-offset: 2px;
-}
+/* Los botones usan el estilo único .tf-button de TecnoFixButtons.css. */
 
 @media (max-width: 480px) {
-  .tf-confirmDialogButton { flex: 1; }
+  .tf-confirmDialogActions .tf-button { flex: 1; }
 }

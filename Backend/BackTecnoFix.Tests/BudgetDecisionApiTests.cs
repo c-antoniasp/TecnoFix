@@ -130,12 +130,12 @@ public class BudgetDecisionApiTests : IAsyncLifetime
         var tracking = await client.GetFromJsonAsync<ClientRepairOrderTrackingDTO>(trackingUrl(quotedOrderId));
         Assert.NotNull(tracking);
         Assert.Equal(status.ToString(), tracking.detail.order.status);
-        Assert.Equal(status.ToString(), tracking.history[^1].status);
-        Assert.Equal(decision.decisionDate, tracking.history[^1].loggedAt);
+        Assert.Equal(status.ToString(), tracking.history[0].status);
+        Assert.Equal(decision.decisionDate, tracking.history[0].loggedAt);
     }
 
     [Fact]
-    public async Task trackingReturnsOrderDetailsBudgetAndCompleteChronologicalHistory()
+    public async Task trackingReturnsOrderDetailsBudgetAndCompleteHistoryNewestFirst()
     {
         using var client = createClient();
         await login(client, owner);
@@ -156,8 +156,8 @@ public class BudgetDecisionApiTests : IAsyncLifetime
         using var scope = factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var logs = await context.orderLogs.Where(log => log.orderId == quotedOrderId)
-            .OrderBy(log => log.loggedAt).ThenBy(log => log.loggedStatus).ToListAsync();
-        Assert.Equal(new[] { "RECEIVED", "IN_DIAGNOSIS", "QUOTED" }, tracking.history.Select(log => log.status));
+            .OrderByDescending(log => log.loggedAt).ThenByDescending(log => log.loggedStatus).ToListAsync();
+        Assert.Equal(new[] { "QUOTED", "IN_DIAGNOSIS", "RECEIVED" }, tracking.history.Select(log => log.status));
         Assert.Equal(logs.Select(log => log.id), tracking.history.Select(log => log.id));
         Assert.Equal(logs.Select(log => log.loggedAt), tracking.history.Select(log => log.loggedAt));
         Assert.All(tracking.history, log => Assert.Equal(DateTimeKind.Utc, log.loggedAt.Kind));

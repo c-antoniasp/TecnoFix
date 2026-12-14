@@ -66,7 +66,7 @@ body { margin: 0; background: #E2E8F0; }
     content: ""; position: absolute; left: -20px; top: 8px; bottom: 8px;
     width: 5px; border-radius: 0 6px 6px 0; background: var(--tf-green-dark);
   }
-  .tf-navButton:focus-visible, .tf-button:focus-visible { outline: 2px solid var(--tf-green); outline-offset: 2px; }
+  .tf-navButton:focus-visible { outline: 2px solid var(--tf-green); outline-offset: 2px; }
   .tf-navIcon { width: 20px; text-align: center; font-size: 15px; }
 
   .tf-sidebarFooter {
@@ -98,14 +98,12 @@ body { margin: 0; background: #E2E8F0; }
   }
   .tf-sidebarFooter .tf-profileButton:hover,
   .tf-sidebarFooter .tf-profileButton.is-active { background: rgba(255,255,255,.18); border-color: #A7F3D0; }
-  .tf-profileButton svg, .tf-profileBack svg { flex: none; }
+  .tf-profileButton svg { flex: none; }
 
   /* Datos de la cuenta dentro del mismo panel autenticado. */
   .tf-profile { min-height: 0; overflow-y: auto; padding: 8px 8px 24px; }
   .tf-profileHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
   .tf-profileHeader h1 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: 0; }
-  .tf-profileBack { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; }
-  .tf-profileBack:hover { background: #F8FAFC; }
   .tf-profileIdentity { display: flex; align-items: center; gap: 16px; margin: 32px 0 24px; }
   .tf-profileIdentity > div:last-child { min-width: 0; }
   .tf-profileAvatar { width: 64px; height: 64px; flex: none; font-size: 24px; }
@@ -116,9 +114,6 @@ body { margin: 0; background: #E2E8F0; }
   .tf-profileDetails dd { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
 
   .tf-profileSecurity { max-width: 760px; margin-top: 24px; }
-  .tf-passwordTrigger, .tf-passwordActions .tf-buttonPrimary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; }
-  .tf-passwordTrigger svg, .tf-passwordActions svg { flex: none; }
-  .tf-passwordTrigger:hover, .tf-passwordActions .tf-buttonPrimary:hover { background: var(--tf-green-deep); }
   .tf-passwordForm { max-width: 480px; }
   .tf-passwordForm h2 { margin: 0 0 20px; font-size: 18px; line-height: 1.4; letter-spacing: 0; }
   .tf-passwordForm fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: 18px; }
@@ -126,7 +121,7 @@ body { margin: 0; background: #E2E8F0; }
   .tf-passwordField label { font-size: 13px; font-weight: 600; line-height: 1.5; }
   .tf-passwordField .tf-input { width: 100%; height: 42px; border-radius: 8px; }
   .tf-passwordField .tf-input:focus-visible { outline: 2px solid var(--tf-green); outline-offset: 2px; }
-  .tf-passwordField .tf-input[aria-invalid="true"] { border-color: #DC2626; }
+  .tf-passwordField .tf-input[aria-invalid="true"] { border-color: #F56558; }
   .tf-passwordInput { position: relative; min-width: 0; }
   .tf-passwordInput .tf-input { padding-right: 48px; }
   .tf-passwordToggle {
@@ -137,11 +132,9 @@ body { margin: 0; background: #E2E8F0; }
   .tf-passwordToggle:hover { background: var(--tf-canvas); color: var(--tf-green-dark); }
   .tf-passwordToggle:focus-visible { outline: 2px solid var(--tf-green); outline-offset: 1px; }
   .tf-passwordToggle:disabled { opacity: .6; cursor: not-allowed; }
-  .tf-passwordFieldError { margin: 0; font-size: 12px; color: #B91C1C; line-height: 1.5; overflow-wrap: anywhere; }
-  .tf-passwordRequestError { margin: 0 0 18px; padding: 12px 14px; border-radius: 8px; font-size: 13px; color: #991B1B; background: #FEE2E2; line-height: 1.5; overflow-wrap: anywhere; }
+  .tf-passwordFieldError { margin: 0; font-size: 12px; color: #F56558; line-height: 1.5; overflow-wrap: anywhere; }
+  .tf-passwordRequestError { margin: 0 0 18px; padding: 12px 14px; border-radius: 8px; font-size: 13px; color: #F56558; background: #FEE2E2; line-height: 1.5; overflow-wrap: anywhere; }
   .tf-passwordActions { display: flex; flex-wrap: wrap; gap: 10px; }
-  .tf-passwordActions .tf-button { min-height: 40px; }
-  .tf-passwordActions .tf-button:disabled { opacity: .6; cursor: not-allowed; }
 
   /* ---------- Contenido ---------- */
   .tf-page { min-width: 0; min-height: 0; overflow: hidden; height: 100%; padding: 14px 16px 14px 6px; background: var(--tf-surface); }
@@ -202,15 +195,8 @@ body { margin: 0; background: #E2E8F0; }
   .tf-panelHeader h2, .tf-panelHeader h3 { margin: 0; font-size: 17px; font-weight: 800; }
   .tf-panelHeader p { margin: 4px 0 0; color: var(--tf-muted); font-size: 13px; }
   .tf-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .tf-button {
-    border: 1px solid #CBD5E1; border-radius: 999px;
-    background: var(--tf-surface); color: var(--tf-ink);
-    padding: 8px 16px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
-  }
-  .tf-buttonPrimary { background: var(--tf-green-dark); border-color: var(--tf-green-dark); color: #FFFFFF; }
-  .tf-buttonGhost { color: var(--tf-green-dark); border-color: var(--tf-green-dark); background: transparent; }
-  .tf-buttonSmall { padding: 7px 14px; font-size: 12px; }
-  .tf-button:disabled, .tf-input:disabled, .tf-search input:disabled { opacity: .6; cursor: not-allowed; }
+  /* Los botones (.tf-button y variantes) se definen en TecnoFixButtons.css. */
+  .tf-input:disabled, .tf-search input:disabled { opacity: .6; cursor: not-allowed; }
 
   .tf-tableWrap { flex: 1; min-height: 0; overflow: auto; padding: 0 10px 8px; }
   .tf-table { width: 100%; border-collapse: collapse; min-width: 780px; }

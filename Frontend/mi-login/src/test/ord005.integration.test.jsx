@@ -32,8 +32,8 @@ function mockBackend({ failListAfterDecision = false } = {}) {
     budget: null, canDecideBudget: false, availableForPickup: false, decisionDate: null,
   };
   const history = [
-    { id: "received", status: "RECEIVED", loggedAt: receivedAt },
     { id: "quoted", status: "QUOTED", loggedAt: quotedAt },
+    { id: "received", status: "RECEIVED", loggedAt: receivedAt },
   ];
 
   const fetchMock = vi.fn(async (url, options) => {
@@ -58,7 +58,7 @@ function mockBackend({ failListAfterDecision = false } = {}) {
         quoted.canDecideBudget = false;
         quoted.availableForPickup = !approved;
         quoted.decisionDate = decisionDate;
-        history.push({ id: "decision", status, loggedAt: decisionDate });
+        history.unshift({ id: "decision", status, loggedAt: decisionDate });
         return Response.json({ status, decisionDate, availableForPickup: !approved, message });
       }
       default:
@@ -77,7 +77,7 @@ async function openClientOrders() {
   fireEvent.click(await screen.findByRole("button", { name: /órdenes/i }));
 }
 
-it("muestra el detalle y el historial de la orden seleccionada, con estados vacíos al cambiar de orden", async () => {
+it("muestra los estados más recientes primero y los mensajes de ausencia al cambiar de orden", async () => {
   const user = userEvent.setup();
   const fetchMock = mockBackend();
   await openClientOrders();
@@ -85,10 +85,10 @@ it("muestra el detalle y el historial de la orden seleccionada, con estados vac�
   await user.click(await screen.findByRole("button", { name: /orden #1/i }));
   const panel = screen.getByRole("region", { name: "Orden #1" });
   const history = within(await within(panel).findByRole("list", { name: "Historial de estados" }));
-  const [received, quoted] = history.getAllByRole("listitem");
-  expect(received).toHaveTextContent("Recibida");
+  const [quoted, received] = history.getAllByRole("listitem");
   expect(quoted).toHaveTextContent("Presupuestada");
-  for (const [entry, date] of [[received, receivedAt], [quoted, quotedAt]]) {
+  expect(received).toHaveTextContent("Recibida");
+  for (const [entry, date] of [[quoted, quotedAt], [received, receivedAt]]) {
     const time = within(entry).getByText(/2026.*\d{2}:\d{2}/);
     expect(time).toHaveAttribute("datetime", date);
   }
@@ -121,9 +121,9 @@ it("vuelve a consultar el seguimiento al confirmar un presupuesto y muestra el n
     method: "PUT", body: JSON.stringify({ approved: true }),
   }));
   const history = within(await screen.findByRole("list", { name: "Historial de estados" }));
-  const lastEvent = history.getAllByRole("listitem").at(-1);
-  expect(lastEvent).toHaveTextContent("En reparación");
-  expect(lastEvent.querySelector("time")).toHaveAttribute("datetime", decisionDate);
+  const firstEvent = history.getAllByRole("listitem")[0];
+  expect(firstEvent).toHaveTextContent("En reparación");
+  expect(firstEvent.querySelector("time")).toHaveAttribute("datetime", decisionDate);
   expect(screen.queryByRole("button", { name: "Aprobar presupuesto" })).not.toBeInTheDocument();
 });
 
