@@ -90,6 +90,7 @@ Cada cambio de estado queda registrado en una bitácora con fecha, hora y usuari
 | ADM-002 | Estadísticas de órdenes por rango de fechas con exportación a PDF (solo administrador) | ✅ | ✅ |
 | NF01 | Diálogo de confirmación «¿Está seguro?» único para todas las acciones | — | ✅ |
 | — | Pantalla de inicio por rol: el administrador parte en Estadísticas, el técnico en Órdenes y el cliente en Mis órdenes | — | ✅ |
+| — | Estilo único de botones de acción (confirmar, registrar, guardar, cancelar) en todas las pantallas y en el diálogo de confirmación | — | ✅ |
 
 ### Transiciones de estado implementadas
 
@@ -125,6 +126,7 @@ Cada transición agrega una entrada en la bitácora (`order_logs`).
 - **Framework:** React (Vite)
 - **Arquitectura:** Basada en componentes
 - **Íconos:** lucide-react
+- **Botones:** estilo único en `src/components/TecnoFixButtons.css`, cargado una sola vez en `main.jsx`. Todo botón de acción usa la clase `tf-button`: `tf-buttonPrimary` para la acción principal (verde oscuro `#065F46`), sin modificador para la secundaria (Cancelar, Volver), `tf-buttonGhost` para acciones por fila y `tf-buttonSmall` dentro de tablas. Las pantallas solo ajustan la ubicación del botón (ancho, `flex`), no su aspecto.
 - **Pruebas:** Vitest, Testing Library y jsdom
 - **Gestión de paquetes:** NPM
 
@@ -171,11 +173,12 @@ TecnoFix/
 │       ├── src/
 │       │   ├── Api/             # Cliente HTTP: auth, client, technician, equipmentTypes, repairOrders, diagnosis
 │       │   ├── components/      # Pantallas: login, registro, paneles, perfil, técnicos,
-│       │   │                    # tipos de equipo, registro de órdenes, diagnóstico y órdenes del cliente
+│       │   │                    # tipos de equipo, registro de órdenes, diagnóstico y órdenes del cliente;
+│       │   │                    # TecnoFixButtons.css define el estilo único de botones
 │       │   ├── utils/           # Validaciones y formato de montos y fechas
 │       │   ├── test/            # Pruebas con Vitest y Testing Library (ORD-002)
 │       │   ├── App.jsx          # Navegación entre pantallas según sesión y rol
-│       │   └── main.jsx
+│       │   └── main.jsx         # Punto de entrada; importa los estilos globales de botones
 │       ├── index.html
 │       ├── package.json
 │       ├── vite.config.js
