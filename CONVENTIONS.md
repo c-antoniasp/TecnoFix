@@ -69,9 +69,9 @@ La paleta puede cambiar. Si cambia, se actualiza este apartado y `TecnoFixDashbo
 | Nombre | Código | Uso |
 |---|---|---|
 | Slate oscuro | `#0F172A` | Texto principal, títulos, encabezados de tabla, tarjeta de usuario |
-| Verde esmeralda | `#10B981` | Color de marca: barras, indicadores, botón de entrega |
+| Verde esmeralda | `#10B981` | Color de marca: barras, indicadores, botones del pie del menú lateral, foco de los botones |
 | Verde oscuro | `#065F46` | Botones primarios, ítem activo del menú, tarjeta destacada |
-| Verde profundo | `#064E3B` | Fondo de la tarjeta destacada (degradado hacia slate oscuro) |
+| Verde profundo | `#064E3B` | Fondo de la tarjeta destacada (degradado hacia slate oscuro), botón primario al pasar el mouse |
 | Verde intenso | `#047857` | Textos destacados en verde, avatar |
 | Celeste | `#0EA5E9` | Acento: degradado del logo |
 
@@ -104,6 +104,27 @@ La paleta puede cambiar. Si cambia, se actualiza este apartado y `TecnoFixDashbo
 - Los colores de estado solo indican el estado de una orden, no decoran.
 - Verde para acciones y estados positivos; rojo para errores y estados rechazados.
 - Antes de agregar un color nuevo, revisa si alguno de la paleta sirve. Si no, agrégalo aquí con su uso.
+
+### 2.4 Botones
+
+Todos los botones de acción (confirmar, registrar, guardar, cancelar, volver) se ven igual en todas las pantallas, dentro y fuera del panel, y también en el diálogo «¿Está seguro?» (NF01). El estilo vive en un solo archivo, `src/components/TecnoFixButtons.css`, que se importa una única vez en `main.jsx`.
+
+| Clase | Uso | Aspecto |
+|---|---|---|
+| `tf-button` | Base de todo botón de acción; sola, es la acción secundaria (Cancelar, Volver) | Blanco, borde `#CBD5E1`, texto `#0F172A`; gris muy claro al pasar el mouse |
+| `tf-button tf-buttonPrimary` | Acción principal de la pantalla o del diálogo (Registrar, Guardar, Confirmar) | Verde oscuro `#065F46`, texto blanco; `#064E3B` al pasar el mouse |
+| `tf-button tf-buttonGhost` | Acción sobre una fila o un elemento (Editar, Habilitar, Seleccionar) | Fondo transparente, borde y texto `#065F46` |
+| `tf-buttonSmall` | Se suma a las anteriores dentro de tablas y listas | Más bajo (32 px) y texto de 12 px |
+
+Medidas comunes: forma de píldora (`border-radius: 999px`), 40 px de alto mínimo, texto de 14 px en negrita. Deshabilitado: opacidad 0,6 y cursor `not-allowed`. Foco del teclado: contorno de 2 px en `#10B981`.
+
+**Reglas**
+
+- Un botón de acción siempre usa `tf-button` y su variante. No se le escriben colores, bordes, radio, tamaño de letra ni padding en `style` ni en el CSS de la pantalla.
+- La pantalla solo decide dónde va el botón: ancho (`width: 100%`), reparto (`flex: 1`) u orden dentro de su contenedor.
+- Las confirmaciones «¿Está seguro?» se hacen siempre con `ConfirmDialog`, nunca con `window.confirm` ni con un modal propio.
+- Quedan fuera de esta regla los controles que no son acciones: ítems del menú lateral y los botones de su pie («Mis datos», «Cerrar sesión», que se adaptan al fondo verde del menú en `TecnoFixDashboard.css`), filtros, enlaces de texto («Crear cuenta», «Iniciar sesión»), el ojo de mostrar contraseña y la ✕ para cerrar un modal.
+- Si se necesita una variante nueva, se agrega en `TecnoFixButtons.css` y en esta tabla en el mismo pull request.
 
 ---
 
