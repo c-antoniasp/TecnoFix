@@ -62,10 +62,10 @@ export default function ConfirmDialog({
       <h3 id={titleId} className="tf-confirmDialogTitle">¿Está seguro?</h3>
       <p id={messageId} className="tf-confirmDialogText">{message}</p>
       <div className="tf-confirmDialogActions">
-        <button type="button" className="tf-confirmDialogButton" onClick={onCancel}>
+        <button type="button" className="tf-button" onClick={onCancel}>
           {cancelLabel}
         </button>
-        <button type="button" className="tf-confirmDialogButton is-primary" onClick={onConfirm} autoFocus>
+        <button type="button" className="tf-button tf-buttonPrimary" onClick={onConfirm} autoFocus>
           {confirmLabel}
         </button>
       </div>

@@ -116,7 +116,7 @@ const TecnoFixLogin: FC<TecnoFixLoginProps> = ({
                 borderRadius: 8,
                 fontSize: 14,
                 lineHeight: 1.5,
-                color: notice.type === "success" ? "#065F46" : "#991B1B",
+                color: notice.type === "success" ? "#065F46" : "#F56558", // Errores en el color de NF01
                 background: notice.type === "success" ? "#D1FAE5" : "#FEE2E2",
               }}
             >
@@ -201,11 +201,11 @@ const TecnoFixLogin: FC<TecnoFixLoginProps> = ({
               </div>
             </div>
             {error && (
-              <p style={{ color: "#ef4444", fontSize: 14, margin: "8px 0" }}>
+              <p style={{ color: "#F56558", fontSize: 14, margin: "8px 0" }}>
                   {error}
                     </p>
                     )}
-            <button type="submit" style={styles.btnPrimary} disabled={loading}>
+            <button type="submit" className="tf-button tf-buttonPrimary" style={styles.btnPrimary} disabled={loading}>
               {loading ? "Iniciando sesión..." : "Iniciar sesión"}
             </button>
           </form>
@@ -364,17 +364,9 @@ const styles: { [key: string]: React.CSSProperties } = {
     alignItems: "center",
     padding: 2,
   },
+  // Solo ubicación: el aspecto viene de .tf-button (TecnoFixButtons.css).
   btnPrimary: {
     width: "100%",
-    padding: 14,
-    background: "#34D399",
-    color: "#0F172A",
-    border: "none",
-    borderRadius: 10,
-    fontSize: 15,
-    fontWeight: 700,
-    fontFamily: "inherit",
-    cursor: "pointer",
     marginTop: 8,
   },
   signupLine: {

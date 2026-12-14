@@ -264,20 +264,7 @@ export const EquipmentTypeManagement: React.FC<EquipmentTypeManagementProps> = (
             onClick={handleOpenCreateModal}
             onMouseEnter={() => setActiveTooltip('btn-create')}
             onMouseLeave={() => setActiveTooltip(null)}
-            style={{
-              backgroundColor: '#065F46',
-              color: '#FFFFFF',
-              border: 'none',
-              borderRadius: '6px',
-              padding: '10px 18px',
-              fontSize: '14px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              transition: 'background-color 0.2s',
-            }}
+            className="tf-button tf-buttonPrimary"
           >
             <span>+</span> Registrar Tipo de Equipo
           </button>
@@ -397,17 +384,11 @@ export const EquipmentTypeManagement: React.FC<EquipmentTypeManagementProps> = (
           ))}
           {onRefresh && (
             <button
+              type="button"
               onClick={onRefresh}
               title="Refrescar catálogo"
-              style={{
-                background: '#FFFFFF',
-                border: '1px solid #E2E8F0',
-                borderRadius: '6px',
-                padding: '6px 12px',
-                cursor: 'pointer',
-                color: '#64748B',
-                fontSize: '13px',
-              }}
+              aria-label="Refrescar catálogo"
+              className="tf-button tf-buttonSmall"
             >
               🔄
             </button>
@@ -501,16 +482,9 @@ export const EquipmentTypeManagement: React.FC<EquipmentTypeManagementProps> = (
                         onMouseLeave={() => setActiveTooltip(null)}
                       >
                         <button
+                          type="button"
                           onClick={() => handleOpenEditModal(item)}
-                          style={{
-                            backgroundColor: '#FFFFFF',
-                            border: '1px solid #CBD5E1',
-                            borderRadius: '5px',
-                            padding: '6px 10px',
-                            fontSize: '13px',
-                            color: '#0F172A',
-                            cursor: 'pointer',
-                          }}
+                          className="tf-button tf-buttonGhost tf-buttonSmall"
                         >
                           ✏ Editar
                         </button>
@@ -541,17 +515,9 @@ export const EquipmentTypeManagement: React.FC<EquipmentTypeManagementProps> = (
                         onMouseLeave={() => setActiveTooltip(null)}
                       >
                         <button
+                          type="button"
                           onClick={() => handleTogglePreSubmit(item)}
-                          style={{
-                            backgroundColor: item.enabled ? '#FFF1F2' : '#F0FDF4',
-                            border: `1px solid ${item.enabled ? '#FECDD3' : '#BBF7D0'}`,
-                            borderRadius: '5px',
-                            padding: '6px 10px',
-                            fontSize: '13px',
-                            color: item.enabled ? '#BE123C' : '#15803D',
-                            cursor: 'pointer',
-                            fontWeight: 500,
-                          }}
+                          className="tf-button tf-buttonGhost tf-buttonSmall"
                         >
                           {item.enabled ? '🚫 Deshabilitar' : '✓ Habilitar'}
                         </button>
@@ -696,34 +662,10 @@ export const EquipmentTypeManagement: React.FC<EquipmentTypeManagementProps> = (
 
               {/* Botones de acción */}
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                <button
-                  type="button"
-                  onClick={handleCloseFormModal}
-                  style={{
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid #CBD5E1',
-                    color: '#64748B',
-                    padding: '9px 16px',
-                    borderRadius: '6px',
-                    fontSize: '14px',
-                    cursor: 'pointer',
-                  }}
-                >
+                <button type="button" onClick={handleCloseFormModal} className="tf-button">
                   Cancelar
                 </button>
-                <button
-                  type="submit"
-                  style={{
-                    backgroundColor: '#065F46',
-                    color: '#FFFFFF',
-                    border: 'none',
-                    padding: '9px 18px',
-                    borderRadius: '6px',
-                    fontSize: '14px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
+                <button type="submit" className="tf-button tf-buttonPrimary">
                   {editingItem ? 'Guardar Cambios' : 'Registrar'}
                 </button>
               </div>
