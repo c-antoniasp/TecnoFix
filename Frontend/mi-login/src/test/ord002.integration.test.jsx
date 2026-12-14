@@ -141,8 +141,19 @@ describe("ORD-002 en el frontend", () => {
     const getCall = backend.calls.find((call) => call.method === "GET");
     expect(getCall.credentials).toBe("include");
 
-    // Abrir la orden: debe llamar al PATCH y reflejar el nuevo estado.
+    // Abrir la orden: primero debe pedir confirmación (NF01).
     await user.click(within(row).getByRole("button", { name: /^abrir$/i }));
+
+    const openDialog = screen.getByRole("alertdialog", { name: "¿Está seguro?" });
+    expect(openDialog).toHaveTextContent("#1001");
+    expect(openDialog).toHaveTextContent(/no podrá volver a Recibida/i);
+    expect(
+      backend.calls.some((call) => call.method === "PATCH")
+    ).toBe(false);
+
+    await user.click(
+      within(openDialog).getByRole("button", { name: "Sí, abrir orden" })
+    );
 
     await waitFor(() => {
       expect(within(row).getByText("En diagnóstico")).toBeInTheDocument();
@@ -205,9 +216,33 @@ describe("ORD-002 en el frontend", () => {
     const row = await screen.findByRole("row", { name: /#1001/i });
     await user.click(within(row).getByRole("button", { name: /^abrir$/i }));
 
+    const dialog = screen.getByRole("alertdialog", { name: "¿Está seguro?" });
+    await user.click(
+      within(dialog).getByRole("button", { name: "Sí, abrir orden" })
+    );
+
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "No se pudo abrir la orden"
     );
+    expect(within(row).getByText("Recibida")).toBeInTheDocument();
+    expect(backend.orders[0].status).toBe("RECEIVED");
+  });
+
+  it("no abre la orden si se cancela la confirmación", async () => {
+    const user = userEvent.setup();
+    const backend = createBackend();
+    vi.stubGlobal("fetch", backend.fetchMock);
+
+    await loginAsTechnician();
+
+    const row = await screen.findByRole("row", { name: /#1001/i });
+    await user.click(within(row).getByRole("button", { name: /^abrir$/i }));
+
+    const dialog = screen.getByRole("alertdialog", { name: "¿Está seguro?" });
+    await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(backend.calls.some((call) => call.method === "PATCH")).toBe(false);
     expect(within(row).getByText("Recibida")).toBeInTheDocument();
     expect(backend.orders[0].status).toBe("RECEIVED");
   });
@@ -221,6 +256,10 @@ describe("ORD-002 en el frontend", () => {
 
     const row = await screen.findByRole("row", { name: /#1001/i });
     await user.click(within(row).getByRole("button", { name: /^abrir$/i }));
+    const openDialog = screen.getByRole("alertdialog", { name: "¿Está seguro?" });
+    await user.click(
+      within(openDialog).getByRole("button", { name: "Sí, abrir orden" })
+    );
 
     await waitFor(() => {
       expect(within(row).getByText("En diagnóstico")).toBeInTheDocument();
@@ -248,6 +287,10 @@ describe("ORD-002 en el frontend", () => {
 
     const row = await screen.findByRole("row", { name: /#1001/i });
     await user.click(within(row).getByRole("button", { name: /^abrir$/i }));
+    const openDialog = screen.getByRole("alertdialog", { name: "¿Está seguro?" });
+    await user.click(
+      within(openDialog).getByRole("button", { name: "Sí, abrir orden" })
+    );
     await waitFor(() => {
       expect(within(row).getByText("En diagnóstico")).toBeInTheDocument();
     });
