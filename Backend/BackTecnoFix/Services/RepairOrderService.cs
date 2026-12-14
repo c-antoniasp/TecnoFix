@@ -48,9 +48,9 @@ namespace TecnoFix.Services
             }
 
             var history = order.logs
-                .OrderBy(log => log.loggedAt)
-                .ThenBy(log => log.loggedStatus)
-                .ThenBy(log => log.id)
+                .OrderByDescending(log => log.loggedAt)
+                .ThenByDescending(log => log.loggedStatus)
+                .ThenByDescending(log => log.id)
                 .Select(log => new RepairOrderHistoryEntryDTO(
                     log.id, log.loggedStatus.ToString(), DateTime.SpecifyKind(log.loggedAt, DateTimeKind.Utc)))
                 .ToList();
