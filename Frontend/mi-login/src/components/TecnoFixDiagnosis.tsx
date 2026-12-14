@@ -12,6 +12,10 @@ export interface DiagnosisFormValues {
   partsCost: number;
 }
 
+type PendingConfirmation =
+  | { kind: "open"; order: RepairOrderSummary }
+  | { kind: "quote"; order: RepairOrderSummary; values: DiagnosisFormValues };
+
 interface TecnoFixDiagnosisProps {
   userName?: string;
   orders: RepairOrderSummary[];
@@ -62,8 +66,9 @@ const TecnoFixDiagnosis: FC<TecnoFixDiagnosisProps> = ({
   const [partsCost, setPartsCost] = useState<string>("");
   const [formError, setFormError] = useState<string | null>(null);
   const [search, setSearch] = useState<string>("");
-  // Valores ya validados que esperan la confirmación «¿Está seguro?» (NF01).
-  const [pendingValues, setPendingValues] = useState<DiagnosisFormValues | null>(null);
+  // Acción ya validada que espera la confirmación «¿Está seguro?» (NF01).
+  const [pendingConfirmation, setPendingConfirmation] =
+    useState<PendingConfirmation | null>(null);
 
   const displayName = userName?.trim() || "Técnico";
 
@@ -72,7 +77,7 @@ const TecnoFixDiagnosis: FC<TecnoFixDiagnosisProps> = ({
     setLaborCost("");
     setPartsCost("");
     setFormError(null);
-    setPendingValues(null);
+    setPendingConfirmation(null);
   }, [selectedOrder?.orderId]);
 
   const filteredOrders = useMemo(() => {
@@ -153,18 +158,40 @@ const TecnoFixDiagnosis: FC<TecnoFixDiagnosisProps> = ({
     }
 
     setFormError(null);
-    setPendingValues({
-      technicalDiagnosis: trimmedDiagnosis,
-      laborCost: labor,
-      partsCost: parts,
+    setPendingConfirmation({
+      kind: "quote",
+      order: selectedOrder,
+      values: {
+        technicalDiagnosis: trimmedDiagnosis,
+        laborCost: labor,
+        partsCost: parts,
+      },
     });
   };
 
+  const handleOrderAction = (order: RepairOrderSummary): void => {
+    // Abrir una orden recibida cambia su estado de forma irreversible:
+    // se pide confirmación antes de llamar al backend.
+    if (order.status === "RECEIVED") {
+      setPendingConfirmation({ kind: "open", order });
+      return;
+    }
+
+    onSelectOrder(order);
+  };
+
   const handleConfirm = (): void => {
-    if (!selectedOrder || !pendingValues || submitting) return;
-    const values = pendingValues;
-    setPendingValues(null);
-    onSubmit(selectedOrder.orderId, values);
+    if (!pendingConfirmation || submitting) return;
+
+    const pending = pendingConfirmation;
+    setPendingConfirmation(null);
+
+    if (pending.kind === "open") {
+      onSelectOrder(pending.order);
+      return;
+    }
+
+    onSubmit(pending.order.orderId, pending.values);
   };
 
   return (
@@ -310,7 +337,7 @@ const TecnoFixDiagnosis: FC<TecnoFixDiagnosisProps> = ({
                                 <button
                                   className="tf-button tf-buttonGhost tf-buttonSmall"
                                   type="button"
-                                  onClick={() => onSelectOrder(order)}
+                                  onClick={() => handleOrderAction(order)}
                                   disabled={
                                     openingOrderId !== null ||
                                     submitting ||
@@ -482,17 +509,38 @@ const TecnoFixDiagnosis: FC<TecnoFixDiagnosisProps> = ({
               </aside>
             </section>
       <ConfirmDialog
-        open={pendingValues !== null && selectedOrder !== null}
+        open={pendingConfirmation !== null}
         message={
-          <>
-            ¿Está seguro de registrar el diagnóstico y presupuesto de la orden{" "}
-            <strong>#{selectedOrder?.orderNumber}</strong> por un total de{" "}
-            <strong>{formatOrderCost((pendingValues?.laborCost ?? 0) + (pendingValues?.partsCost ?? 0))}</strong>?
-          </>
+          pendingConfirmation?.kind === "open" ? (
+            <>
+              ¿Está seguro de abrir la orden{" "}
+              <strong>#{pendingConfirmation.order.orderNumber}</strong>? Pasará a{" "}
+              <strong>En diagnóstico</strong> y no podrá volver a{" "}
+              <strong>Recibida</strong>.
+            </>
+          ) : (
+            <>
+              ¿Está seguro de registrar el diagnóstico y presupuesto de la orden{" "}
+              <strong>#{pendingConfirmation?.order.orderNumber}</strong> por un total de{" "}
+              <strong>
+                {formatOrderCost(
+                  pendingConfirmation?.kind === "quote"
+                    ? pendingConfirmation.values.laborCost +
+                        pendingConfirmation.values.partsCost
+                    : 0
+                )}
+              </strong>
+              ?
+            </>
+          )
         }
-        confirmLabel="Sí, registrar"
+        confirmLabel={
+          pendingConfirmation?.kind === "open"
+            ? "Sí, abrir orden"
+            : "Sí, registrar"
+        }
         onConfirm={handleConfirm}
-        onCancel={() => setPendingValues(null)}
+        onCancel={() => setPendingConfirmation(null)}
       />
     </DashboardLayout>
   );
