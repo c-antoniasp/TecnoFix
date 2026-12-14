@@ -74,8 +74,8 @@ function createBackend({ statisticsStatus = 200, statisticsBody = statistics } =
   return { calls, fetchMock };
 }
 
-// Inicia sesión como administrador con el formulario real y entra a «Estadísticas».
-// La pantalla consulta el mes actual al abrirse; se espera a que esa consulta termine.
+// Inicia sesión como administrador con el formulario real; el administrador parte en
+// «Estadísticas», que consulta el mes actual al abrirse. Se espera a que esa consulta termine.
 async function loginAsAdmin({ waitForInitialQuery = true } = {}) {
   const { container } = render(<App />);
 
@@ -88,9 +88,9 @@ async function loginAsAdmin({ waitForInitialQuery = true } = {}) {
   // En jsdom el click del submit del login no dispara el evento submit.
   fireEvent.submit(container.querySelector("form"));
 
-  fireEvent.click(await screen.findByRole("button", { name: /estadísticas/i }));
-  await screen.findByRole("heading", { name: "Estadísticas de órdenes" });
+  // El administrador parte en «Estadísticas» sin pasar por el menú.
   if (waitForInitialQuery) {
+    await screen.findByRole("heading", { name: "Estadísticas de órdenes" });
     await waitFor(() => expect(screen.getByRole("button", { name: "Consultar" })).toBeEnabled());
   }
 }
