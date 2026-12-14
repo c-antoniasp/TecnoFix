@@ -32,6 +32,22 @@ function validateRange(startDate: string, endDate: string): string | null {
   return null;
 }
 
+// Fecha local en formato yyyy-MM-dd, el mismo que usa <input type="date">.
+function toInputDate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+// Rango con el que se abre la pantalla: desde el primer día del mes actual hasta hoy.
+function currentMonthRange(): { start: string; end: string } {
+  const today = new Date();
+  return {
+    start: toInputDate(new Date(today.getFullYear(), today.getMonth(), 1)),
+    end: toInputDate(today),
+  };
+}
+
 function formatRangeDate(value: string): string {
   const [year, month, day] = value.split("-");
   return `${day}-${month}-${year}`;
@@ -43,23 +59,49 @@ function HelpTip({ text }: { text: string }) {
 
 // Pantalla de estadísticas de órdenes (ADM-002): solo administradores.
 export default function TecnoFixStatistics({ userName, onNavigate, onLogout, onSessionExpired }: TecnoFixStatisticsProps) {
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+  const [initialRange] = useState(currentMonthRange);
+  const [startDate, setStartDate] = useState(initialRange.start);
+  const [endDate, setEndDate] = useState(initialRange.end);
   const [statistics, setStatistics] = useState<OrderStatistics | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  // La pantalla parte consultando el mes actual.
+  const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const request = useRef<AbortController | null>(null);
-
-  useEffect(() => () => request.current?.abort(), []);
+  const sessionExpired = useRef(onSessionExpired);
+  sessionExpired.current = onSessionExpired;
 
   const handleError = (err: unknown, fallback: string) => {
     if (err instanceof ApiError && err.status === 401) {
-      onSessionExpired(expiredSession);
+      sessionExpired.current(expiredSession);
       return;
     }
     setError(err instanceof Error ? err.message : fallback);
   };
+
+  // Consulta el rango indicado; una consulta nueva cancela la anterior.
+  const runQuery = async (start: string, end: string) => {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    try {
+      const result = await getOrderStatistics(start, end, controller.signal);
+      if (!controller.signal.aborted) setStatistics(result);
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      setStatistics(null);
+      handleError(err, "No se pudieron consultar las estadísticas.");
+    } finally {
+      if (!controller.signal.aborted) setLoading(false);
+    }
+  };
+  const runQueryRef = useRef(runQuery);
+  runQueryRef.current = runQuery;
+
+  useEffect(() => {
+    void runQueryRef.current(initialRange.start, initialRange.end);
+    return () => request.current?.abort();
+  }, [initialRange]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -70,20 +112,8 @@ export default function TecnoFixStatistics({ userName, onNavigate, onLogout, onS
       return;
     }
 
-    request.current?.abort();
-    const controller = new AbortController();
-    request.current = controller;
     setLoading(true);
-    try {
-      const result = await getOrderStatistics(startDate, endDate, controller.signal);
-      if (!controller.signal.aborted) setStatistics(result);
-    } catch (err) {
-      if (controller.signal.aborted) return;
-      setStatistics(null);
-      handleError(err, "No se pudieron consultar las estadísticas.");
-    } finally {
-      if (!controller.signal.aborted) setLoading(false);
-    }
+    await runQuery(startDate, endDate);
   };
 
   // Exporta exactamente el rango que se está mostrando, aunque se hayan editado las fechas.
