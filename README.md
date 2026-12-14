@@ -89,7 +89,7 @@ Cada cambio de estado queda registrado en una bitácora con fecha, hora y usuari
 | ORD-006 | Registro de entrega del equipo (administrador y técnico) | ✅ | ✅ |
 | ADM-002 | Estadísticas de órdenes por rango de fechas con exportación a PDF (solo administrador) | ✅ | ✅ |
 | NF01 | Diálogo de confirmación «¿Está seguro?» único para todas las acciones | — | ✅ |
-| — | Panel por rol (administrador, técnico y cliente) | — | ✅ (secciones pendientes muestran «Próximamente») |
+| — | Pantalla de inicio por rol: el administrador parte en Estadísticas, el técnico en Órdenes y el cliente en Mis órdenes | — | ✅ |
 
 ### Transiciones de estado implementadas
 
