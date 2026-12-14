@@ -384,17 +384,11 @@ export const EquipmentTypeManagement: React.FC<EquipmentTypeManagementProps> = (
           ))}
           {onRefresh && (
             <button
+              type="button"
               onClick={onRefresh}
               title="Refrescar catálogo"
-              style={{
-                background: '#FFFFFF',
-                border: '1px solid #E2E8F0',
-                borderRadius: '6px',
-                padding: '6px 12px',
-                cursor: 'pointer',
-                color: '#64748B',
-                fontSize: '13px',
-              }}
+              aria-label="Refrescar catálogo"
+              className="tf-button tf-buttonSmall"
             >
               🔄
             </button>
@@ -488,16 +482,9 @@ export const EquipmentTypeManagement: React.FC<EquipmentTypeManagementProps> = (
                         onMouseLeave={() => setActiveTooltip(null)}
                       >
                         <button
+                          type="button"
                           onClick={() => handleOpenEditModal(item)}
-                          style={{
-                            backgroundColor: '#FFFFFF',
-                            border: '1px solid #CBD5E1',
-                            borderRadius: '5px',
-                            padding: '6px 10px',
-                            fontSize: '13px',
-                            color: '#0F172A',
-                            cursor: 'pointer',
-                          }}
+                          className="tf-button tf-buttonGhost tf-buttonSmall"
                         >
                           ✏ Editar
                         </button>
@@ -528,17 +515,9 @@ export const EquipmentTypeManagement: React.FC<EquipmentTypeManagementProps> = (
                         onMouseLeave={() => setActiveTooltip(null)}
                       >
                         <button
+                          type="button"
                           onClick={() => handleTogglePreSubmit(item)}
-                          style={{
-                            backgroundColor: item.enabled ? '#FFF1F2' : '#F0FDF4',
-                            border: `1px solid ${item.enabled ? '#FECDD3' : '#BBF7D0'}`,
-                            borderRadius: '5px',
-                            padding: '6px 10px',
-                            fontSize: '13px',
-                            color: item.enabled ? '#BE123C' : '#15803D',
-                            cursor: 'pointer',
-                            fontWeight: 500,
-                          }}
+                          className="tf-button tf-buttonGhost tf-buttonSmall"
                         >
                           {item.enabled ? '🚫 Deshabilitar' : '✓ Habilitar'}
                         </button>
